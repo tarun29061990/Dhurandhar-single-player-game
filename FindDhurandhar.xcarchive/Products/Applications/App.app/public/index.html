@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Find Dhurandhar 3D</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#100e0c; overflow:hidden; font-family:'Plus Jakarta Sans',Arial,sans-serif; }
+canvas { display:block; touch-action:none; }
+
+/* ── SCREENS ─────────────────────────────────────────────── */
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#100e0c; z-index:100; overflow-y:auto; }
+.screen.hidden { display:none; }
+
+/* ── MENU SCREEN ─────────────────────────────────────────── */
+#menuScreen { background:#0a0906; flex-direction:row; align-items:stretch; padding:0; overflow:hidden; }
+.mn-left { flex:0 0 58%; display:flex; flex-direction:column; background:#0d0b08; overflow:hidden; }
+.mn-header { display:flex; align-items:center; justify-content:space-between; padding:13px 22px; border-bottom:1px solid #1e1b16; flex-shrink:0; }
+.mn-header-left { display:flex; align-items:center; gap:12px; }
+.mn-back { color:#e8962a; font-size:1rem; cursor:pointer; font-family:'Space Grotesk',sans-serif; font-weight:700; }
+.mn-brand { font-family:'Space Grotesk',sans-serif; font-size:.68rem; font-weight:700; color:#e8962a; letter-spacing:3px; text-transform:uppercase; }
+.mn-header-icons { display:flex; gap:10px; }
+.mn-icon { width:30px; height:30px; border:1px solid #2a2520; display:flex; align-items:center; justify-content:center; color:#7a7471; font-size:.8rem; cursor:pointer; }
+.mn-body { padding:20px 26px 14px; flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0; }
+.mn-badge { display:inline-flex; align-items:center; gap:6px; border:1px solid #2a2520; padding:5px 12px; font-family:'Space Grotesk',sans-serif; font-size:.58rem; color:#9a9491; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; width:fit-content; }
+.mn-badge::before { content:'⊙'; color:#e8962a; }
+.mn-hero { line-height:1; margin-bottom:18px; }
+.mn-hero .h-find { font-family:'Space Grotesk',sans-serif; font-size:clamp(2.4rem,6vw,3.8rem); font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:-2px; display:block; }
+.mn-hero .h-name { font-family:'Space Grotesk',sans-serif; font-size:clamp(2.4rem,6vw,3.8rem); font-weight:700; color:#e8962a; text-transform:uppercase; letter-spacing:-2px; display:block; line-height:.95; }
+.mn-hero .h-edition { font-family:'Space Grotesk',sans-serif; font-size:clamp(.8rem,2vw,1.1rem); font-weight:600; color:#4b4744; text-transform:uppercase; letter-spacing:4px; display:block; margin-top:6px; }
+.mn-desc { border-left:3px solid #e8962a; padding:10px 14px; background:rgba(232,150,42,.05); color:#9a9491; font-size:.8rem; line-height:1.6; margin-bottom:22px; }
+.mn-btns { display:flex; gap:10px; flex-wrap:wrap; }
+.mn-btn-primary { display:flex; align-items:center; gap:10px; padding:13px 22px; background:#e8962a; color:#0a0906; font-family:'Space Grotesk',sans-serif; font-size:.76rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border:none; white-space:nowrap; }
+.mn-btn-primary:hover { background:#f0a030; }
+.mn-btn-secondary { display:flex; align-items:center; gap:8px; padding:13px 22px; background:rgba(255,255,255,.04); border:1px solid #2a2520; color:#9a9491; font-family:'Space Grotesk',sans-serif; font-size:.76rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+.mn-btn-secondary::before { content:'⊙ '; color:#e8962a; }
+.mn-btn-secondary:hover { border-color:#4b4744; color:#ccc; }
+.mn-footer { padding:12px 26px; border-top:1px solid #1a1712; display:flex; gap:28px; flex-shrink:0; }
+.mn-meta-label { font-size:.52rem; color:#4b4744; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; margin-bottom:2px; }
+.mn-meta-val { font-size:.7rem; color:#7a7471; font-family:'Space Grotesk',sans-serif; font-weight:600; }
+.mn-meta-val.online::before { content:'● '; color:#4caf50; }
+.mn-bottom-nav { display:flex; background:#080706; border-top:1px solid #1a1712; flex-shrink:0; }
+.mn-nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:9px 6px; color:#4b4744; font-family:'Space Grotesk',sans-serif; font-size:.5rem; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; border:none; background:transparent; position:relative; }
+.mn-nav-item.active { color:#e8962a; }
+.mn-nav-item.active::after { content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:28px; height:2px; background:#e8962a; }
+.mn-nav-dot { width:26px; height:26px; border-radius:50%; background:#e8962a; display:flex; align-items:center; justify-content:center; color:#0a0906; font-size:.85rem; }
+/* Right visual panel */
+.mn-right { flex:1; position:relative; overflow:hidden; background:radial-gradient(ellipse at 65% 35%, #2a1a06 0%, #140e04 45%, #0a0704 100%); }
+.mn-right::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0px,transparent 54px,rgba(0,0,0,.15) 54px,rgba(0,0,0,.15) 56px),repeating-linear-gradient(0deg,transparent 0px,transparent 22px,rgba(0,0,0,.12) 22px,rgba(0,0,0,.12) 24px); opacity:.5; }
+.mn-right::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#0d0b08 0%,rgba(13,11,8,.3) 22%,transparent 40%),linear-gradient(0deg,#0a0906 0%,transparent 28%); }
+.mn-glow { position:absolute; top:5%; left:20%; right:0; bottom:0; background:radial-gradient(ellipse at 55% 40%,rgba(200,120,20,.28) 0%,transparent 60%); pointer-events:none; z-index:1; }
+.mn-detective { position:absolute; bottom:0; left:50%; transform:translateX(-42%); z-index:2; height:94%; }
+.mn-subject-card { position:absolute; top:16%; right:7%; z-index:3; background:rgba(10,8,5,.88); border:1px solid #3a2e1a; width:128px; box-shadow:0 8px 32px rgba(0,0,0,.7),0 0 0 1px rgba(232,150,42,.12); }
+.mn-card-photo { width:100%; height:96px; background:linear-gradient(150deg,#1e1408,#2e2010,#1a1208); display:flex; align-items:center; justify-content:center; }
+.mn-card-info { padding:8px 10px; border-top:1px solid #2a2210; }
+.mn-card-sub { font-family:'Space Grotesk',sans-serif; font-size:.5rem; color:#6a5a3a; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px; }
+.mn-card-loc { font-family:'Space Grotesk',sans-serif; font-size:.62rem; color:#e8962a; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+/* legacy stubs for other screens */
+.menu-footer { padding:16px 20px; color:#4b4744; font-size:.65rem; letter-spacing:1px; text-transform:uppercase; border-top:1px solid #161311; }
+.primary-btn { display:block; width:100%; padding:16px 20px; background:#e8962a; color:#0a0906; font-family:'Space Grotesk',sans-serif; font-size:.9rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border:none; text-align:left; position:relative; }
+.secondary-btn { display:block; width:100%; padding:14px 20px; background:transparent; color:#7a7471; font-family:'Space Grotesk',sans-serif; font-size:.8rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border:1px solid #231f1c; text-align:left; }
+.menu-divider { height:1px; background:#231f1c; margin:0 20px; }
+.menu-actions { padding:24px 20px; display:flex; flex-direction:column; gap:12px; }
+.menu-hero { padding:28px 20px 20px; }
+.menu-hero h1 { font-family:'Space Grotesk',sans-serif; font-size:3rem; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:-1px; line-height:1; margin-bottom:8px; }
+.menu-hero .tag { display:inline-block; background:#e8962a; color:#0a0906; font-family:'Space Grotesk',sans-serif; font-size:.6rem; font-weight:700; letter-spacing:2px; padding:3px 8px; margin-bottom:12px; text-transform:uppercase; }
+.menu-hero .sub { font-size:.75rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; }
+.menu-hero .desc { font-size:.82rem; color:#9a9491; line-height:1.5; margin-top:10px; }
+
+/* ── LEVEL SELECT ────────────────────────────────────────── */
+#levelScreen { background:#100e0c; align-items:stretch; }
+.level-header { padding:20px 20px 8px; }
+.level-header .back-link { font-size:.7rem; color:#7a7471; letter-spacing:1px; text-transform:uppercase; cursor:pointer; background:none; border:none; padding:0; margin-bottom:16px; display:block; }
+.level-header h2 { font-family:'Space Grotesk',sans-serif; font-size:1.6rem; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:-0.5px; }
+.level-header .lh-sub { font-size:.7rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+.level-list { padding:16px 20px; display:flex; flex-direction:column; gap:2px; }
+.lvl-card { background:#161311; padding:18px 20px; cursor:pointer; border-left:3px solid #231f1c; transition:border-color .2s; }
+.lvl-card:hover { border-left-color:#ff9063; background:#1a1714; }
+.lvl-card .lc-num { font-size:.62rem; color:#ff9063; letter-spacing:3px; font-weight:700; font-family:'Space Grotesk',sans-serif; margin-bottom:6px; }
+.lvl-card .lc-title { font-family:'Space Grotesk',sans-serif; font-size:1rem; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:-0.3px; }
+.lvl-card .lc-meta { font-size:.72rem; color:#7a7471; margin-top:4px; letter-spacing:.5px; }
+
+/* ── MISSION SCREEN (OPERATIVE PROFILE) ──────────────────── */
+#missionScreen { background:#100e0c; align-items:stretch; justify-content:flex-start; overflow-y:auto; }
+.op-header { background:#161311; padding:14px 20px; border-bottom:1px solid #231f1c; }
+.op-header .op-status { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+.op-header .status-chip { background:#ff9063; color:#100e0c; font-size:.58rem; font-weight:700; letter-spacing:2px; padding:3px 8px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.op-header .sector-chip { border:1px solid #4b4744; color:#7a7471; font-size:.58rem; font-weight:600; letter-spacing:1px; padding:3px 8px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.op-header h1 { font-family:'Space Grotesk',sans-serif; font-size:2rem; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:-1px; margin-bottom:8px; }
+.op-header .op-desc { font-size:.8rem; color:#9a9491; line-height:1.5; }
+.op-coords { padding:14px 20px; background:#0d0b09; display:flex; gap:4px; flex-direction:column; }
+.op-coords .coord-label { font-size:.62rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.op-coords .coord-val { font-size:1.4rem; font-weight:700; color:#ff9063; font-family:'Space Grotesk',sans-serif; letter-spacing:-0.5px; }
+.suspect-profile { background:#161311; margin:0; padding:18px 20px; border-left:3px solid #ff9063; }
+.suspect-profile .sp-label { font-size:.62rem; color:#ff9063; letter-spacing:3px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; font-weight:700; margin-bottom:12px; }
+.sp-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.sp-item { background:#0d0b09; padding:10px 12px; }
+.sp-item .si-key { font-size:.6rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; margin-bottom:4px; font-family:'Space Grotesk',sans-serif; }
+.sp-item .si-val { font-size:.88rem; font-weight:700; color:#fff; font-family:'Space Grotesk',sans-serif; }
+.op-objective { padding:16px 20px; }
+.op-objective .obj-label { font-size:.6rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; margin-bottom:6px; }
+.op-objective p { font-size:.8rem; color:#9a9491; line-height:1.5; }
+.op-threat { padding:14px 20px 0; display:flex; justify-content:space-between; align-items:center; }
+.op-threat .tl-label { font-size:.6rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.op-threat .tl-val { font-size:.88rem; font-weight:700; color:#ff9063; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; }
+.op-cta { padding:20px; display:flex; flex-direction:column; gap:10px; }
+
+/* ── BUTTONS (shared) ────────────────────────────────────── */
+.menu-btn { display:block; width:100%; padding:16px 20px; background:linear-gradient(135deg,#ff9063,#ff5e00); color:#100e0c; font-family:'Space Grotesk',sans-serif; font-size:.9rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; border:none; text-align:left; position:relative; }
+.menu-btn::after { content:'▶'; position:absolute; right:20px; top:50%; transform:translateY(-50%); }
+.menu-btn:hover { background:linear-gradient(135deg,#ffaa88,#ff7722); }
+.menu-btn.secondary { background:transparent; color:#7a7471; border:1px solid #231f1c; }
+.menu-btn.secondary::after { content:''; }
+.menu-btn.secondary:hover { border-color:#4b4744; color:#ccc; background:transparent; box-shadow:none; }
+
+/* ── PAUSE / OVER / VICTORY SCREENS ─────────────────────── */
+#pauseScreen, #overScreen, #victoryScreen { background:rgba(16,14,12,0.97); padding:40px 20px; align-items:stretch; justify-content:center; }
+#pauseScreen h2, #overScreen h2, #victoryScreen h2 { font-family:'Space Grotesk',sans-serif; font-size:2rem; font-weight:700; margin-bottom:8px; text-transform:uppercase; letter-spacing:-1px; }
+#pauseScreen h2 { color:#ff9063; }
+#overScreen h2 { color:#ff4444; }
+#victoryScreen h2 { color:#54d2f8; }
+.over-msg { color:#9a9491; font-size:.88rem; max-width:380px; margin-bottom:20px; line-height:1.6; }
+.stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #161311; font-size:.82rem; }
+.stat-row .sl { color:#7a7471; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; text-transform:uppercase; font-size:.72rem; }
+.stat-row .sv { color:#ff9063; font-weight:700; font-family:'Space Grotesk',sans-serif; }
+.stats-box { background:#161311; padding:16px 20px; margin-bottom:20px; width:100%; max-width:400px; border-left:3px solid #ff9063; }
+.howto-box { background:#161311; padding:24px 20px; max-width:480px; width:100%; }
+.howto-box h2 { font-family:'Space Grotesk',sans-serif; font-size:1.2rem; font-weight:700; color:#ff9063; letter-spacing:2px; margin-bottom:16px; text-transform:uppercase; }
+.howto-box .hw-cat { color:#ff9063; font-size:.65rem; letter-spacing:3px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; font-weight:700; margin-bottom:4px; margin-top:14px; }
+.howto-box p { color:#9a9491; font-size:.82rem; line-height:1.6; }
+
+/* ── SAFE AREA SUPPORT (Dynamic Island / home bar) ───────── */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+
+/* ── HUD ─────────────────────────────────────────────────── */
+#hud { position:fixed; top:0; left:0; right:0; pointer-events:none; z-index:50; }
+#timer { position:fixed; top:calc(12px + var(--sat)); left:calc(14px + var(--sal)); font-size:1.8rem; font-weight:700; color:#ff9063; font-family:'Space Grotesk',sans-serif; z-index:51; pointer-events:none; letter-spacing:-1px; }
+#level-label { position:fixed; top:calc(50px + var(--sat)); left:calc(14px + var(--sal)); font-size:.6rem; color:#7a7471; letter-spacing:2px; z-index:51; pointer-events:none; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+#clue-count { position:fixed; top:calc(12px + var(--sat)); right:calc(56px + var(--sar)); font-size:.72rem; color:#9a9491; z-index:51; pointer-events:none; text-align:right; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; text-transform:uppercase; }
+#score-display { position:fixed; top:calc(32px + var(--sat)); right:calc(56px + var(--sar)); font-size:.72rem; color:#ff9063; z-index:51; pointer-events:none; font-family:'Space Grotesk',sans-serif; font-weight:700; }
+#pause-btn { position:fixed; top:calc(10px + var(--sat)); left:50%; transform:translateX(-50%); z-index:51; padding:6px 14px; background:rgba(16,14,12,.8); border:1px solid #231f1c; color:#7a7471; font-size:.65rem; cursor:pointer; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; text-transform:uppercase; }
+
+/* ── ACTION BUTTONS ──────────────────────────────────────── */
+#action-btns { position:fixed; bottom:calc(22px + var(--sab)); right:calc(14px + var(--sar)); display:none; flex-direction:column; gap:8px; z-index:51; }
+.act-btn { padding:12px 18px; background:rgba(16,14,12,.92); border:1px solid #4b4744; color:#fff; font-size:.75rem; font-weight:700; letter-spacing:2px; cursor:pointer; min-width:140px; text-align:left; touch-action:manipulation; user-select:none; font-family:'Space Grotesk',sans-serif; text-transform:uppercase; border-left:3px solid #4b4744; }
+.act-btn:active { opacity:.7; }
+#btn-search      { display:none; border-left-color:#44aaff; color:#54d2f8; }
+#btn-interrogate { display:none; border-left-color:#ff9063; color:#ff9063; }
+#btn-observe     { display:none; border-left-color:#54d2f8; color:#54d2f8; }
+#btn-confirm     { display:none; border-left-color:#ff4444; color:#ff4444; }
+
+/* ── JOYSTICK (PUBG-style fixed circle) ──────────────────── */
+#joystick-area { position:fixed; left:0; bottom:0; width:50%; height:60%; z-index:50; touch-action:none; }
+#joystick-base {
+  position:absolute;
+  width:150px; height:150px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.04);
+  border:2px solid rgba(255,255,255,0.18);
+  left:calc(28px + var(--sal));
+  bottom:calc(28px + var(--sab));
+  display:block;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.06) inset;
+}
+#joystick-inner-ring {
+  position:absolute;
+  width:88px; height:88px;
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,0.12);
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+#joystick-thumb {
+  position:absolute;
+  width:58px; height:58px;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 38%, rgba(255,170,120,0.9), rgba(220,90,30,0.75));
+  border:2px solid rgba(255,144,99,0.7);
+  box-shadow:0 2px 12px rgba(0,0,0,0.5), 0 0 0 3px rgba(255,144,99,0.12);
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  transition:transform 0.04s linear;
+}
+
+/* ── LANDSCAPE PROMPT ────────────────────────────────────── */
+#orientationScreen {
+  position:fixed; inset:0; z-index:9999;
+  background:#100e0c;
+  display:flex;
+  flex-direction:column;
+  align-items:center; justify-content:center; gap:32px;
+  pointer-events:all;
+  opacity:1;
+  transition: opacity 0.5s ease;
+}
+.or-icon-wrap {
+  position:relative; width:90px; height:90px;
+}
+.or-phone-svg {
+  width:60px; height:90px;
+  animation: rotatePhone 2s ease-in-out infinite;
+  transform-origin:center center;
+}
+.or-arrow {
+  position:absolute; right:-20px; top:50%;
+  transform:translateY(-50%);
+  opacity:0;
+  animation: arrowFade 2s ease-in-out infinite;
+}
+@keyframes rotatePhone {
+  0%   { transform:rotate(0deg);   }
+  35%  { transform:rotate(-90deg); }
+  75%  { transform:rotate(-90deg); }
+  100% { transform:rotate(0deg);   }
+}
+@keyframes arrowFade {
+  0%   { opacity:0; }
+  30%  { opacity:0; }
+  50%  { opacity:1; }
+  75%  { opacity:1; }
+  100% { opacity:0; }
+}
+.or-text-block { text-align:center; }
+#orientationScreen .or-title {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.15rem; font-weight:700;
+  color:#fff; text-transform:uppercase;
+  letter-spacing:3px; margin-bottom:8px;
+}
+#orientationScreen .or-sub {
+  font-size:.78rem; color:#7a7471;
+  letter-spacing:1px;
+}
+
+/* ── TOAST ───────────────────────────────────────────────── */
+#toast { position:fixed; bottom:calc(80px + var(--sab)); left:50%; transform:translateX(-50%); background:#161311; border:1px solid #4b4744; border-left:3px solid #ff9063; padding:10px 20px; color:#fff; font-size:.78rem; z-index:200; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; max-width:90vw; text-align:center; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; text-transform:uppercase; }
+#toast.show { opacity:1; }
+
+/* ── DIALOG (CIVILIAN PROFILE CARD) ─────────────────────── */
+#dialogOverlay { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:150; display:none; align-items:center; justify-content:center; }
+#dialogOverlay.open { display:flex; }
+#dialogBox { background:#100e0c; border:1px solid #231f1c; max-width:440px; width:92%; overflow:hidden; max-height:90vh; overflow-y:auto; }
+.dlg-db-header { background:#161311; padding:10px 16px; border-bottom:1px solid #231f1c; }
+.dlg-db-header .dlg-category { font-size:.6rem; color:#ff9063; letter-spacing:3px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; font-weight:700; }
+.dlg-db-header .dlg-timestamp { font-size:.6rem; color:#7a7471; float:right; }
+#dialogBox .dlg-title { color:#ff9063; font-size:.62rem; letter-spacing:2px; margin-bottom:4px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; display:none; }
+#dialogBox .dlg-name { color:#fff; font-size:1.2rem; font-weight:700; font-family:'Space Grotesk',sans-serif; text-transform:uppercase; letter-spacing:-0.5px; }
+.dlg-status-row { display:flex; gap:8px; margin:8px 0; }
+.dlg-danger-chip { font-size:.6rem; font-weight:700; letter-spacing:1px; padding:3px 8px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.dlg-danger-low { background:transparent; border:1px solid #4b4744; color:#7a7471; }
+.dlg-danger-high { background:transparent; border:1px solid #ff9063; color:#ff9063; }
+.dlg-status-stable { background:transparent; border:1px solid #54d2f8; color:#54d2f8; font-size:.6rem; font-weight:700; letter-spacing:1px; padding:3px 8px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.dlg-status-elevated { background:transparent; border:1px solid #ff9063; color:#ff9063; font-size:.6rem; font-weight:700; letter-spacing:1px; padding:3px 8px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.dlg-body { padding:16px; }
+#dialogBox .dlg-text { color:#9a9491; font-size:.82rem; line-height:1.6; margin-bottom:14px; }
+.dlg-observations { background:#161311; padding:12px; margin-bottom:14px; border-left:3px solid #ff9063; }
+.dlg-obs-label { font-size:.6rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; margin-bottom:4px; }
+.dlg-obs-text { font-size:.78rem; color:#ccc; line-height:1.5; font-style:italic; }
+.dlg-threat-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.dlg-threat-label { font-size:.62rem; color:#7a7471; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.dlg-threat-val { font-size:.88rem; font-weight:700; font-family:'Space Grotesk',sans-serif; }
+.dlg-threat-low { color:#54d2f8; }
+.dlg-threat-high { color:#ff9063; }
+.dlg-btns { display:flex; gap:8px; flex-wrap:wrap; padding:0 16px 16px; }
+.dlg-btn { padding:10px 16px; border:1px solid #4b4744; background:transparent; color:#9a9491; font-size:.72rem; cursor:pointer; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; text-transform:uppercase; }
+.dlg-btn.primary { border-color:#ff9063; color:#ff9063; background:rgba(255,144,99,.08); }
+.dlg-btn:hover { background:rgba(255,255,255,.06); color:#fff; }
+
+/* ── CLUE PANEL ──────────────────────────────────────────── */
+#cluePanel { position:fixed; top:calc(70px + var(--sat)); left:-320px; width:300px; max-height:calc(100vh - 100px); background:#100e0c; border-right:1px solid #231f1c; padding:14px; z-index:60; overflow-y:auto; transition:left .3s; }
+#cluePanel.open { left:0; }
+#cluePanelToggle { position:fixed; top:calc(70px + var(--sat)); left:0; z-index:61; background:#161311; border:1px solid #231f1c; border-left:none; padding:6px 8px; color:#ff9063; font-size:.6rem; cursor:pointer; writing-mode:vertical-rl; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.clue-panel-title { color:#ff9063; font-size:.65rem; letter-spacing:3px; margin-bottom:12px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; font-weight:700; }
+.clue-item { padding:10px 0; border-bottom:1px solid #161311; font-size:.78rem; color:#ccc; }
+.clue-item .ci-cat { color:#ff9063; font-size:.6rem; letter-spacing:2px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; }
+.clue-item .ci-text { color:#eee; margin-top:4px; font-size:.8rem; line-height:1.4; }
+
+/* ── MUTE BTN ────────────────────────────────────────────── */
+#muteBtn { position:fixed; top:calc(10px + var(--sat)); right:calc(12px + var(--sar)); width:34px; height:34px; background:rgba(16,14,12,.8); border:1px solid #231f1c; color:#7a7471; font-size:14px; cursor:pointer; z-index:400; display:none; }
+
+#nearby-label { position:fixed; bottom:calc(110px + var(--sab)); right:calc(14px + var(--sar)); font-size:.65rem; color:#7a7471; text-align:right; z-index:51; pointer-events:none; max-width:160px; font-family:'Space Grotesk',sans-serif; letter-spacing:1px; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<!-- MENU SCREEN -->
+<div id="menuScreen" class="screen">
+
+  <!-- LEFT PANEL -->
+  <div class="mn-left">
+    <!-- Header bar -->
+    <div class="mn-header">
+      <div class="mn-header-left">
+        <span class="mn-back">←</span>
+        <span class="mn-brand">Find Dhurandhar</span>
+      </div>
+      <div class="mn-header-icons">
+        <div class="mn-icon">⚙</div>
+        <div class="mn-icon">◉</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="mn-body">
+      <div class="mn-badge">Next-Gen Detective Simulator</div>
+      <div class="mn-hero">
+        <span class="h-find">Find</span>
+        <span class="h-name">Dhurandhar</span>
+        <span class="h-edition">3D Edition</span>
+      </div>
+      <div class="mn-desc">Step into the dusty streets of Sector 7. Uncover evidence, track the target, and solve the case that the city forgot.</div>
+      <div class="mn-btns">
+        <button class="mn-btn-primary" id="btnPlay">Start Game &nbsp;▶</button>
+        <button class="mn-btn-secondary" id="btnHowto">How to Play</button>
+      </div>
+    </div>
+
+    <!-- Footer meta -->
+    <div class="mn-footer">
+      <div>
+        <div class="mn-meta-label">Version</div>
+        <div class="mn-meta-val">v3.0.4-NOIR</div>
+      </div>
+      <div>
+        <div class="mn-meta-label">Server Status</div>
+        <div class="mn-meta-val online">Online</div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="mn-bottom-nav">
+      <button class="mn-nav-item">
+        <span style="font-size:.9rem">🗂</span>
+        Dossier
+      </button>
+      <button class="mn-nav-item">
+        <span style="font-size:.9rem">🔍</span>
+        Evidence
+      </button>
+      <button class="mn-nav-item active">
+        <div class="mn-nav-dot">◎</div>
+        Map
+      </button>
+      <button class="mn-nav-item">
+        <span style="font-size:.9rem">👤</span>
+        Profiles
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL — noir detective visual -->
+  <div class="mn-right">
+    <div class="mn-glow"></div>
+
+    <!-- Detective silhouette SVG -->
+    <svg class="mn-detective" viewBox="0 0 220 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Hat brim -->
+      <ellipse cx="110" cy="78" rx="78" ry="13" fill="#0e0b07"/>
+      <!-- Hat crown -->
+      <path d="M60 78 Q58 28 110 22 Q162 28 160 78 Z" fill="#0e0b07"/>
+      <!-- Hat band -->
+      <rect x="62" y="70" width="96" height="8" rx="2" fill="#1a1208"/>
+      <!-- Head -->
+      <ellipse cx="110" cy="106" rx="26" ry="30" fill="#1e160e"/>
+      <!-- Neck -->
+      <rect x="100" y="132" width="20" height="14" fill="#1e160e"/>
+      <!-- Coat body — long trench -->
+      <path d="M55 148 Q42 168 38 200 L32 420 L88 420 L88 320 L132 320 L132 420 L188 420 L182 200 Q178 168 165 148 Q140 138 110 138 Q80 138 55 148Z" fill="#12100c"/>
+      <!-- Coat lapels -->
+      <path d="M88 150 L96 185 L110 170 L124 185 L132 150" fill="#1a1610" stroke="#2a2018" stroke-width="1"/>
+      <!-- Belt -->
+      <rect x="46" y="248" width="128" height="10" rx="2" fill="#1a1610"/>
+      <!-- Coat buttons -->
+      <circle cx="110" cy="215" r="3" fill="#2a2018"/>
+      <circle cx="110" cy="232" r="3" fill="#2a2018"/>
+      <!-- Coat flap shadow lines -->
+      <line x1="88" y1="150" x2="70" y2="320" stroke="#0a0806" stroke-width="2" opacity=".5"/>
+      <line x1="132" y1="150" x1="150" y2="320" stroke="#0a0806" stroke-width="2" opacity=".5"/>
+      <!-- Arms -->
+      <path d="M55 148 Q28 180 22 230 L40 236 Q46 195 68 168Z" fill="#12100c"/>
+      <path d="M165 148 Q192 180 198 230 L180 236 Q174 195 152 168Z" fill="#12100c"/>
+      <!-- Hands -->
+      <ellipse cx="32" cy="240" rx="11" ry="9" fill="#1e160e"/>
+      <ellipse cx="188" cy="240" rx="11" ry="9" fill="#1e160e"/>
+      <!-- Legs -->
+      <rect x="70" y="420" width="32" height="68" rx="4" fill="#0e0c09"/>
+      <rect x="118" y="420" width="32" height="68" rx="4" fill="#0e0c09"/>
+      <!-- Shoes -->
+      <ellipse cx="86" cy="486" rx="22" ry="9" fill="#0a0806"/>
+      <ellipse cx="134" cy="486" rx="22" ry="9" fill="#0a0806"/>
+      <!-- Collar/tie -->
+      <path d="M100 142 L110 165 L120 142" fill="#2a1e10"/>
+      <!-- Amber highlight on hat brim edge -->
+      <ellipse cx="110" cy="78" rx="78" ry="13" fill="none" stroke="rgba(200,130,30,.15)" stroke-width="1"/>
+      <!-- Face shadow (mysterious) -->
+      <ellipse cx="110" cy="98" rx="20" ry="18" fill="rgba(0,0,0,.55)"/>
+    </svg>
+
+    <!-- Floating subject card -->
+    <div class="mn-subject-card">
+      <div class="mn-card-photo">
+        <!-- Small portrait silhouette in card -->
+        <svg width="48" height="72" viewBox="0 0 48 72" fill="none">
+          <ellipse cx="24" cy="18" rx="12" ry="14" fill="#2a1e10"/>
+          <path d="M8 34 Q6 42 5 60 L43 60 Q42 42 40 34 Q32 28 24 28 Q16 28 8 34Z" fill="#2a1e10"/>
+          <ellipse cx="24" cy="18" rx="16" ry="6" fill="#1a1208"/>
+        </svg>
+      </div>
+      <div class="mn-card-info">
+        <div class="mn-card-sub">Subject Alpha-9</div>
+        <div class="mn-card-loc">Last Seen: Sector 7</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- HOWTO SCREEN -->
+<div id="howtoScreen" class="screen hidden">
+  <div class="howto-box">
+    <h2>Field Manual</h2>
+    <div class="hw-cat">Movement</div>
+    <p>WASD or Arrow keys. On mobile, use the virtual joystick on the left side of the screen.</p>
+    <div class="hw-cat">Actions</div>
+    <p><span style="color:#54d2f8">SEARCH</span> — Examine crates for clues about Dhurandhar's traits<br>
+    <span style="color:#ff9063">INTERROGATE</span> — Question NPCs for leads<br>
+    <span style="color:#54d2f8">OBSERVE</span> — Watch NPC behavior for insight<br>
+    <span style="color:#ff4444">CONFIRM</span> — Accuse when certain (penalty if wrong!)</p>
+    <div class="hw-cat">Objective</div>
+    <p>Match clues to identify Dhurandhar among civilians. Confirm only when certain!</p>
+    <div class="hw-cat">Scoring</div>
+    <p>1000 base + 5pts/sec remaining + 50pts/clue − penalties for mistakes</p>
+    <button class="menu-btn secondary" style="margin-top:22px;width:100%;" id="btnHowtoBack">← Back</button>
+  </div>
+</div>
+
+<!-- LEVEL SELECT SCREEN -->
+<div id="levelScreen" class="screen hidden">
+  <div class="level-header">
+    <button class="back-link" id="btnLevelBack">← Back to Feed</button>
+    <h2>Select Assignment</h2>
+    <div class="lh-sub">Choose your operational difficulty</div>
+  </div>
+  <div class="level-list">
+    <div class="lvl-card" id="btnLvl1">
+      <div class="lc-num">Assignment_01</div>
+      <div class="lc-title">Recruit — Day Patrol</div>
+      <div class="lc-meta">5 Suspects &bull; 45 seconds &bull; Easy</div>
+    </div>
+    <div class="lvl-card" id="btnLvl2">
+      <div class="lc-num">Assignment_02</div>
+      <div class="lc-title">Officer — Market Sweep</div>
+      <div class="lc-meta">8 Suspects &bull; 60 seconds &bull; Medium</div>
+    </div>
+    <div class="lvl-card" id="btnLvl3">
+      <div class="lc-num">Assignment_03</div>
+      <div class="lc-title">Elite — Night Operations</div>
+      <div class="lc-meta">12 Suspects &bull; 75 seconds &bull; Hard</div>
+    </div>
+  </div>
+</div>
+
+<!-- MISSION BRIEF SCREEN -->
+<div id="missionScreen" class="screen hidden">
+  <div class="op-header">
+    <div class="op-status">
+      <span class="status-chip">Status: Active</span>
+      <span class="sector-chip" id="missionSectorChip">Sector_07</span>
+    </div>
+    <h1 id="missionTitle">Operative Brief</h1>
+    <p class="op-desc" id="missionDesc">High-value asset detected in the sector. Identity partially scrubbed. Track and confirm before the window closes.</p>
+  </div>
+  <div class="op-coords">
+    <div class="coord-label">Target Coordinates</div>
+    <div class="coord-val">24.8607° N</div>
+    <div class="coord-val">67.0011° E</div>
+  </div>
+  <div class="suspect-profile" id="suspectCard">
+    <div class="sp-label">Suspect Profile — Loadout_A</div>
+    <div class="sp-grid">
+      <div class="sp-item">
+        <div class="si-key">Jacket</div>
+        <div class="si-val" id="sc-jacket">—</div>
+      </div>
+      <div class="sp-item">
+        <div class="si-key">Cap</div>
+        <div class="si-val" id="sc-cap">—</div>
+      </div>
+      <div class="sp-item">
+        <div class="si-key">Beard</div>
+        <div class="si-val" id="sc-beard">—</div>
+      </div>
+      <div class="sp-item">
+        <div class="si-key">Movement</div>
+        <div class="si-val" id="sc-speed">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="op-objective">
+    <div class="obj-label">Field Observations</div>
+    <p>Search crates for intel. Interrogate suspects for leads. Observe behavior patterns. Confirm only when certain — wrong accusations cost time.</p>
+  </div>
+  <div class="op-threat">
+    <div class="tl-label">Threat Level</div>
+    <div class="tl-val" id="missionThreatLevel">CRITICAL</div>
+  </div>
+  <div class="op-cta">
+    <button class="menu-btn" id="btnMissionStart">Initiate Drop</button>
+    <button class="menu-btn secondary" id="btnMissionBack">← Abort</button>
+  </div>
+</div>
+
+<!-- PAUSE SCREEN -->
+<div id="pauseScreen" class="screen hidden">
+  <div style="width:100%;max-width:400px;padding:0 20px;">
+    <div style="font-size:.6rem;color:#ff9063;letter-spacing:3px;font-family:'Space Grotesk',sans-serif;text-transform:uppercase;margin-bottom:8px;">System</div>
+    <h2>Paused</h2>
+    <div class="over-msg" style="margin:12px 0 20px;">Mission suspended. Resume when ready.</div>
+    <button class="menu-btn" id="btnResume">Resume Mission</button>
+    <button class="menu-btn secondary" style="margin-top:8px;" id="btnPauseMenu">Abort to Main</button>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="overScreen" class="screen hidden">
+  <div style="width:100%;max-width:400px;padding:0 20px;">
+    <div style="font-size:.6rem;color:#ff4444;letter-spacing:3px;font-family:'Space Grotesk',sans-serif;text-transform:uppercase;margin-bottom:8px;">Mission Status</div>
+    <h2>Mission Failed</h2>
+    <div class="over-msg" id="overMsg">Dhurandhar evaded capture. Return to base for debriefing.</div>
+    <button class="menu-btn" id="btnRetry">Retry Assignment</button>
+    <button class="menu-btn secondary" style="margin-top:8px;" id="btnOverMenu">Return to Base</button>
+  </div>
+</div>
+
+<!-- VICTORY SCREEN -->
+<div id="victoryScreen" class="screen hidden">
+  <div style="width:100%;max-width:400px;padding:0 20px;">
+    <div style="font-size:.6rem;color:#54d2f8;letter-spacing:3px;font-family:'Space Grotesk',sans-serif;text-transform:uppercase;margin-bottom:8px;">Mission Complete</div>
+    <h2>Target Captured</h2>
+    <div class="over-msg">Outstanding fieldwork. Dhurandhar has been apprehended and handed to the unit.</div>
+    <div class="stats-box" id="victoryStats"></div>
+    <button class="menu-btn" id="btnNextLevel">Next Assignment</button>
+    <button class="menu-btn secondary" style="margin-top:8px;" id="btnVictoryMenu">Return to Base</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="timer">0:45</div>
+  <div id="level-label">Level 1</div>
+  <div id="clue-count">Clues: 0/0</div>
+  <div id="score-display">Score: 1000</div>
+  <button id="pause-btn">Pause</button>
+</div>
+
+<!-- ACTION BUTTONS -->
+<div id="action-btns">
+  <div id="nearby-label"></div>
+  <button class="act-btn" id="btn-search">Search</button>
+  <button class="act-btn" id="btn-interrogate">Interrogate</button>
+  <button class="act-btn" id="btn-observe">Observe</button>
+  <button class="act-btn" id="btn-confirm">Confirm</button>
+</div>
+
+<!-- VIRTUAL JOYSTICK -->
+<div id="joystick-area">
+  <div id="joystick-base">
+    <div id="joystick-inner-ring"></div>
+    <div id="joystick-thumb"></div>
+  </div>
+</div>
+
+<!-- LANDSCAPE PROMPT -->
+<div id="orientationScreen">
+  <div class="or-icon-wrap">
+    <!-- Phone SVG -->
+    <svg class="or-phone-svg" viewBox="0 0 60 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="56" height="86" rx="10" ry="10" stroke="#ff9063" stroke-width="3" fill="rgba(255,144,99,0.08)"/>
+      <rect x="10" y="12" width="40" height="60" rx="3" fill="rgba(255,144,99,0.15)"/>
+      <circle cx="30" cy="80" r="4" fill="#ff9063" opacity="0.7"/>
+      <rect x="22" y="5" width="16" height="3" rx="1.5" fill="#ff9063" opacity="0.5"/>
+    </svg>
+    <!-- Arrow hint -->
+    <svg class="or-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M3 9h12M10 4l5 5-5 5" stroke="#ff9063" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="or-text-block">
+    <div class="or-title">Rotate Your Device</div>
+    <div class="or-sub">Turn your phone into landscape mode to play</div>
+  </div>
+</div>
+
+<!-- DIALOG OVERLAY -->
+<div id="dialogOverlay">
+  <div id="dialogBox">
+    <div class="dlg-db-header">
+      <span class="dlg-category" id="dlgTitle">Civilian Profile</span>
+      <span class="dlg-timestamp">24:11:02</span>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-name" id="dlgName"></div>
+      <div class="dlg-status-row" id="dlgStatusRow">
+        <span class="dlg-danger-chip dlg-danger-low">Danger: Low</span>
+        <span class="dlg-status-stable">Status: Stable</span>
+      </div>
+      <div class="dlg-text" id="dlgText"></div>
+      <div class="dlg-observations" id="dlgObsBlock" style="display:none;">
+        <div class="dlg-obs-label">Field Observations</div>
+        <div class="dlg-obs-text" id="dlgObsText"></div>
+      </div>
+      <div class="dlg-threat-row">
+        <span class="dlg-threat-label">File Reference</span>
+        <span class="dlg-threat-val dlg-threat-low" id="dlgFileRef">LYR-X-01-DELTA</span>
+      </div>
+    </div>
+    <div class="dlg-btns" id="dlgBtns"></div>
+  </div>
+</div>
+
+<!-- CLUE PANEL -->
+<div id="cluePanel">
+  <div class="clue-panel-title">Intel Log</div>
+  <div id="clueList"><div style="color:#4b4744;font-size:.75rem;font-family:'Space Grotesk',sans-serif;letter-spacing:1px;">NO INTEL COLLECTED</div></div>
+</div>
+<button id="cluePanelToggle">Intel</button>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MUTE -->
+<button id="muteBtn">🔊</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script>
+'use strict';
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+let audioCtx = null;
+let muted = false;
+
+function getACtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, vol, startDelay) {
+  if (muted) return;
+  try {
+    const ctx = getACtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    const t = ctx.currentTime + (startDelay||0);
+    gain.gain.setValueAtTime(vol||0.25, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.start(t); osc.stop(t + duration);
+  } catch(e) {}
+}
+
+function playNoise(duration, vol) {
+  if (muted) return;
+  try {
+    const ctx = getACtx();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    src.buffer = buf; src.connect(gain); gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(vol||0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    src.start();
+  } catch(e) {}
+}
+
+const SFX = {
+  tick()         { playTone(880,'square',0.05,0.08); },
+  tickWarn()     { playTone(660,'square',0.07,0.12); },
+  tickCritical() { playTone(440,'square',0.1,0.18); playTone(440,'square',0.1,0.18,0.12); },
+  clueFound()    { playTone(660,'sine',0.12,0.18); playTone(880,'sine',0.15,0.18,0.14); playTone(1100,'sine',0.18,0.18,0.28); },
+  bonusTime()    { playTone(880,'sine',0.1,0.2); playTone(1100,'sine',0.1,0.2,0.12); playTone(1320,'sine',0.12,0.2,0.24); },
+  wrongSearch()  { playTone(200,'sawtooth',0.2,0.2); playNoise(0.1,0.08); },
+  wrongInterrogate() { playTone(180,'sawtooth',0.25,0.2); playTone(160,'sawtooth',0.2,0.15,0.15); },
+  wrongConfirm() { for(let i=0;i<3;i++) playTone(200,'sawtooth',0.15,0.25,i*0.18); },
+  gameOver()     { for(let i=0;i<4;i++) playTone(300-i*40,'sawtooth',0.3,0.3,i*0.22); },
+  victory()      { [660,880,1100,1320,1100,880,660].forEach((f,i)=>playTone(f,'sine',0.18,0.3,i*0.13)); },
+  btnClick()     { playTone(440,'sine',0.06,0.1); },
+  dialogOpen()   { playTone(550,'sine',0.08,0.1); playTone(660,'sine',0.08,0.1,0.1); },
+};
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+}
+
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
+const JACKET_HEX = {
+  black:0x1a1a1a, red:0xbb2222, blue:0x1a3aaa, green:0x1a5a22,
+  brown:0x7a4a1a, grey:0x666666, white:0xcccccc, orange:0xcc5500
+};
+const JACKET_NAMES = {
+  black:'Black', red:'Red', blue:'Blue', green:'Green',
+  brown:'Brown', grey:'Grey', white:'White', orange:'Orange'
+};
+
+const NPC_TRAIT_POOL = [
+  {jacketId:'black', hasCap:true,  hasBeard:true,  fast:false},
+  {jacketId:'red',   hasCap:false, hasBeard:false, fast:true },
+  {jacketId:'blue',  hasCap:true,  hasBeard:false, fast:false},
+  {jacketId:'green', hasCap:false, hasBeard:true,  fast:true },
+  {jacketId:'brown', hasCap:true,  hasBeard:true,  fast:true },
+  {jacketId:'grey',  hasCap:false, hasBeard:false, fast:false},
+  {jacketId:'white', hasCap:true,  hasBeard:false, fast:true },
+  {jacketId:'orange',hasCap:false, hasBeard:true,  fast:false},
+  {jacketId:'black', hasCap:false, hasBeard:false, fast:true },
+  {jacketId:'red',   hasCap:true,  hasBeard:true,  fast:false},
+  {jacketId:'blue',  hasCap:false, hasBeard:true,  fast:false},
+  {jacketId:'green', hasCap:true,  hasBeard:false, fast:true },
+];
+
+const CIVILIAN_DLG = [
+  "Bhai main kuch nahi jaanta! Main toh sirf chai pee raha tha!",
+  "Mujhe mat pakdo officer! My taxes are fully paid, I swear!",
+  "Kaun Dhurandhar? Maine koi aisa banda nahi dekha!",
+  "Yaar galat banda pakad liya — main toh delivery boy hoon!",
+  "Constitution padha hai? Interrogate karne ka koi haq nahi!",
+  "Main innocent hoon, cricket dekh raha tha!",
+  "Officer sahib, meri biwi wait kar rahi hai ghar pe!",
+  "Main yahan roz aata hoon. Koi suspicion nahi hona chahiye.",
+];
+const SUSPECT_DLG = [
+  "Main suspicious lagta hoon? Ye toh discrimination hai bhai!",
+  "Tumhare paas warrant hai? Show me the warrant first!",
+  "Ek phone call ka haq hai mujhe. Call my lawyer!",
+  "Main innocent hoon. Dhurandhar? Never heard of him.",
+  "Sach mein main yahan sirf biryani khane aya tha!",
+  "Arey yaar, kya tension dete ho. Main simple insaan hoon!",
+];
+const DHURANDHAR_DLG = [
+  "Main suspicious character nahi hoon! Bas... ittefaq tha!",
+  "Kuch kaha nahi tha... aap sahi jagah aye ho lagta hai...",
+  "Yaar... thoda time do... main explain karta hoon!",
+  "Sach bolun? Main sirf... ghoomne aya tha!",
+];
+const CATCH_DLG = [
+  "Nahi nahi nahi!! Itne logon mein se tumne mujhe pakad liya?! Kya investigator ho bhai!",
+  "Pakad liya?? Main toh aaj raat Pakistan jaane wala tha! One more hour chahiye tha!",
+  "Game over mere liye. Maan gaya tumko. Tumhari detective skills TOPH hain!",
+  "Theek hai pakad lo. Lekin yeh sab India ka conspiracy hai!",
+];
+
+const CLUE_TEMPLATES = {
+  jacket:  (j)=> `Witness spotted a man in a ${j} jacket near the market.`,
+  cap:     (v)=> v ? `Suspect was seen wearing a cap.` : `Suspect had no cap — bare head.`,
+  beard:   (v)=> v ? `Informant says the man had a beard.` : `Suspect was clean-shaven, no beard.`,
+  speed:   (v)=> v ? `Dhurandhar moves quickly — always in a hurry.` : `Target moves slowly, tries to blend in.`,
+};
+const FALSE_CLUE_POOL = [
+  "Someone saw a man in a yellow shirt. Could be a red herring.",
+  "A civilian reported seeing twins near the dock. Unverified.",
+  "Rumor: Dhurandhar dyes his hair. No confirmation.",
+  "Chatter: The suspect carries a green bag. Unverified.",
+  "Source says target is very tall. Reliability unknown.",
+  "Tip: Dhurandhar was seen near the mosque at dawn. Unverified.",
+];
+
+const LEVEL_CONFIGS = {
+  1: {
+    label:'LEVEL 1 — RECRUIT', timer:45,
+    npcCount:5, trueClues:2, falseClues:2,
+    wrongConfirmPenalty:10, night:false,
+    playerSpawn: [0, 0, 28],
+    skyColor:0x1a1a2e, fogDensity:0.015,
+    buildings:[
+      {pos:[-14,0,-14], size:[9,9,9],  color:0x3a2510, name:'WAREHOUSE'},
+      {pos:[  6,0,-16], size:[11,7,8], color:0x1a2510, name:'DHABA'},
+      {pos:[ 17,0, -5], size:[8,11,8], color:0x181830, name:'MOSQUE'},
+      {pos:[-13,0,  8], size:[9,7,8],  color:0x2a1810, name:'MARKET'},
+      {pos:[ 11,0, 14], size:[10,8,9], color:0x182028, name:'CHAI STALL'},
+    ],
+    searchZonePositions:[
+      [-14,0,-4],[0,0,-11],[17,0,5],[-5,0,14],[4,0,3],
+    ],
+  },
+  2: {
+    label:'LEVEL 2 — OFFICER', timer:60,
+    npcCount:8, trueClues:3, falseClues:3,
+    wrongConfirmPenalty:15, night:false,
+    playerSpawn: [28, 0, 0],
+    skyColor:0x14142a, fogDensity:0.012,
+    buildings:[
+      {pos:[-20,0,-18], size:[9,8,9],  color:0x3a2510, name:'MARKET'},
+      {pos:[ -4,0,-20], size:[11,9,8], color:0x1a2510, name:'WAREHOUSE A'},
+      {pos:[ 14,0,-18], size:[9,10,9], color:0x0a1a2a, name:'DOCK'},
+      {pos:[-18,0,  0], size:[9,7,9],  color:0x282808, name:'DHABA'},
+      {pos:[  0,0,  2], size:[10,8,9], color:0x0a0a28, name:'POLICE POST'},
+      {pos:[ 18,0,  0], size:[9,9,9],  color:0x181838, name:'MOSQUE'},
+      {pos:[-10,0, 18], size:[10,7,8], color:0x1a2518, name:'WAREHOUSE B'},
+      {pos:[ 10,0, 18], size:[10,8,9], color:0x2a1808, name:'SAFEHOUSE'},
+    ],
+    searchZonePositions:[
+      [-20,0,-8],[-10,0,-12],[0,0,-10],[14,0,-7],[20,0,8],
+      [-20,0,10],[0,0,12],[10,0,8],
+    ],
+  },
+  3: {
+    label:'LEVEL 3 — ELITE (NIGHT)', timer:75,
+    npcCount:12, trueClues:4, falseClues:4,
+    wrongConfirmPenalty:-1, night:true,
+    playerSpawn: [0, 0, 28],
+    skyColor:0x020408, fogDensity:0.016,
+    buildings:[
+      {pos:[-24,0,-22], size:[9,8,8],  color:0x2a1a0a, name:'SAFEHOUSE'},
+      {pos:[ -9,0,-22], size:[10,9,8], color:0x0a2010, name:'WAREHOUSE A'},
+      {pos:[  8,0,-22], size:[9,8,9],  color:0x080f1a, name:'DOCK A'},
+      {pos:[ 22,0,-20], size:[8,10,8], color:0x1a0808, name:'ROOFTOP'},
+      {pos:[-23,0, -4], size:[9,7,8],  color:0x1e1e08, name:'DHABA'},
+      {pos:[ -6,0, -3], size:[10,8,9], color:0x1a0808, name:'MARKET'},
+      {pos:[  9,0, -3], size:[9,9,8],  color:0x080a1a, name:'DOCK B'},
+      {pos:[ 23,0, -3], size:[8,8,8],  color:0x080818, name:'MOSQUE'},
+      {pos:[-18,0, 15], size:[9,7,8],  color:0x1a1008, name:'WORKSHOP'},
+      {pos:[ -3,0, 16], size:[10,8,9], color:0x0a1808, name:'WAREHOUSE B'},
+      {pos:[ 13,0, 15], size:[9,7,8],  color:0x180808, name:'HIDEOUT'},
+      {pos:[ 25,0, 16], size:[8,8,8],  color:0x0a0808, name:'ALLEY'},
+    ],
+    searchZonePositions:[
+      [-24,0,-12],[-9,0,-11],[8,0,-11],[22,0,-10],
+      [-23,0,6],[-6,0,7],[9,0,6],[23,0,6],
+      [-18,0,23],[-3,0,24],[13,0,23],[25,0,24],
+    ],
+  },
+};
+
+// ─── THREE.JS SETUP ───────────────────────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+// Pin canvas behind all HTML overlays
+Object.assign(renderer.domElement.style, { position:'fixed', top:'0', left:'0', zIndex:'1', display:'block' });
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 300);
+camera.position.set(0, 20, 18);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ─── GAME STATE ───────────────────────────────────────────────────────────────
+let G = {
+  level: 1,
+  player: null,
+  buildings: [],
+  npcs: [],
+  searchZones: [],
+  clues: [],
+  collectedClues: [],
+  dhurandharIdx: -1,
+  timeLeft: 45,
+  score: 1000,
+  gameRunning: false,
+  gamePaused: false,
+  gameOver: false,
+  won: false,
+  focused: null,
+  lights: {},
+  lantern: null,
+  lastTick: 0,
+  wrongConfirms: 0,
+  wrongSearches: 0,
+  wrongInterrogates: 0,
+  confirmAttempts: 0,
+  startTime: 0,
+};
+
+// ─── INPUT ────────────────────────────────────────────────────────────────────
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  const movKeys = ['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
+  if (movKeys.includes(e.code) && G.gameRunning && !G.gamePaused) e.preventDefault();
+  if (e.code === 'Escape') handleEsc();
+  if (e.code === 'KeyE' || e.code === 'Enter') handleActionKey();
+  if (e.code === 'Space') handleActionKey();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function handleEsc() {
+  if (!G.gameRunning) return;
+  if (G.gameOver || G.won) return;
+  if (document.getElementById('dialogOverlay').classList.contains('open')) {
+    closeDialog(); return;
+  }
+  if (G.gamePaused) resumeGame(); else pauseGame();
+}
+
+function handleActionKey() {
+  if (!G.gameRunning || G.gamePaused || G.gameOver || G.won) return;
+  if (!G.focused) return;
+  if (G.focused.type === 'zone') doSearch(G.focused.obj);
+  else if (G.focused.type === 'npc') doInterrogate(G.focused.obj);
+}
+
+// ─── VIRTUAL JOYSTICK ─────────────────────────────────────────────────────────
+const joyState = { active:false, cx:0, cy:0, dx:0, dy:0, id:-1 };
+const joyBase  = document.getElementById('joystick-base');
+const joyThumb = document.getElementById('joystick-thumb');
+const joyArea  = document.getElementById('joystick-area');
+const JOY_MAX  = 46; // max thumb travel from base center (px)
+
+function getBaseCenterPx() {
+  const r = joyBase.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+function applyThumbPos(cx, cy, tx, ty) {
+  const rdx = tx - cx, rdy = ty - cy;
+  const len = Math.sqrt(rdx*rdx + rdy*rdy);
+  const cl  = Math.min(len, JOY_MAX);
+  const ang = Math.atan2(rdy, rdx);
+  joyState.dx = len > 4 ? Math.cos(ang)*cl/JOY_MAX : 0;
+  joyState.dy = len > 4 ? Math.sin(ang)*cl/JOY_MAX : 0;
+  const ox = Math.cos(ang)*cl, oy = Math.sin(ang)*cl;
+  joyThumb.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
+}
+
+joyArea.addEventListener('touchstart', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (!G.gameRunning || G.gamePaused || G.gameOver || G.won) continue;
+    if (joyState.id !== -1) continue;
+    joyState.active = true;
+    joyState.id = t.identifier;
+    const bc = getBaseCenterPx();
+    joyState.cx = bc.x; joyState.cy = bc.y;
+    joyState.dx = 0; joyState.dy = 0;
+    applyThumbPos(bc.x, bc.y, t.clientX, t.clientY);
+  }
+}, {passive:false});
+
+joyArea.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier !== joyState.id) continue;
+    applyThumbPos(joyState.cx, joyState.cy, t.clientX, t.clientY);
+  }
+}, {passive:false});
+
+joyArea.addEventListener('touchend', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier !== joyState.id) continue;
+    joyState.active = false; joyState.dx = 0; joyState.dy = 0; joyState.id = -1;
+    joyThumb.style.transform = 'translate(-50%,-50%)';
+  }
+});
+joyArea.addEventListener('touchcancel', e => {
+  joyState.active = false; joyState.dx = 0; joyState.dy = 0; joyState.id = -1;
+  joyThumb.style.transform = 'translate(-50%,-50%)';
+});
+
+// Right side touch — action buttons tap
+renderer.domElement.addEventListener('touchstart', e => {
+  for (const t of e.changedTouches) {
+    if (t.clientX > window.innerWidth * 0.55) {
+      // right side tap — handled by action buttons
+    }
+  }
+}, {passive:true});
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function darkenHex(hex, factor) {
+  const r = ((hex>>16)&0xff)*factor|0;
+  const g = ((hex>>8)&0xff)*factor|0;
+  const b = (hex&0xff)*factor|0;
+  return (r<<16)|(g<<8)|b;
+}
+function shuffle(a) {
+  for (let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function clamp(v,mn,mx){ return Math.max(mn,Math.min(mx,v)); }
+function fmtTime(s) {
+  s = Math.max(0, Math.ceil(s));
+  return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);
+}
+
+// ─── TEXT SPRITE ──────────────────────────────────────────────────────────────
+function makeTextSprite(text, opts={}) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 64;
+  const c = canvas.getContext('2d');
+  c.fillStyle = 'rgba(0,0,0,0.7)';
+  c.beginPath();
+  const r=8, x=4, y=4, w=248, h=56;
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y);
+  c.closePath(); c.fill();
+  c.font = 'bold 20px Arial';
+  c.fillStyle = '#ffffff';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(text, 128, 32);
+  const tex = new THREE.CanvasTexture(canvas);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true }));
+  spr.scale.set(3.5, 0.88, 1);
+  spr.position.y = opts.y || 2.5;
+  return spr;
+}
+
+// ─── BUILDING ─────────────────────────────────────────────────────────────────
+function createBuilding(cfg) {
+  const {pos, size, color, name} = cfg;
+  const group = new THREE.Group();
+  group.position.set(pos[0], 0, pos[2]);
+
+  // Main body
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(size[0], size[1], size[2]),
+    new THREE.MeshLambertMaterial({ color })
+  );
+  mesh.position.y = size[1]/2;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+
+  // Roof
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(size[0]+0.25, 0.35, size[2]+0.25),
+    new THREE.MeshLambertMaterial({ color: darkenHex(color, 0.65) })
+  );
+  roof.position.y = size[1] + 0.18;
+  group.add(roof);
+
+  // Door suggestion (darker rectangle on front face)
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(1.2, 2.0, 0.15),
+    new THREE.MeshLambertMaterial({ color: darkenHex(color, 0.35) })
+  );
+  door.position.set(0, 1.0, size[2]/2 + 0.08);
+  group.add(door);
+
+  // Window suggestions
+  [-size[0]/4, size[0]/4].forEach(wx => {
+    const win = new THREE.Mesh(
+      new THREE.BoxGeometry(1.0, 0.9, 0.12),
+      new THREE.MeshLambertMaterial({ color: 0x88aacc, emissive: 0x224466, emissiveIntensity: 0.5 })
+    );
+    win.position.set(wx, size[1]*0.6, size[2]/2 + 0.06);
+    group.add(win);
+  });
+
+  group.add(makeTextSprite(name, { y: size[1] + 1.3 }));
+
+  group.userData.aabb = {
+    minX: pos[0] - size[0]/2 - 0.6,
+    maxX: pos[0] + size[0]/2 + 0.6,
+    minZ: pos[2] - size[2]/2 - 0.6,
+    maxZ: pos[2] + size[2]/2 + 0.6,
+  };
+
+  return group;
+}
+
+// ─── PLAYER ───────────────────────────────────────────────────────────────────
+function createPlayer() {
+  const g = new THREE.Group();
+  // Legs
+  [-0.2, 0.2].forEach(x => {
+    const leg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.25, 0.55, 0.25),
+      new THREE.MeshLambertMaterial({ color: 0x1a3a6a })
+    );
+    leg.position.set(x, 0.28, 0);
+    leg.castShadow = true;
+    g.add(leg);
+  });
+  // Body
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.75, 0.7, 0.4),
+    new THREE.MeshLambertMaterial({ color: 0x1aaa66 })
+  );
+  body.position.y = 0.9;
+  body.castShadow = true;
+  g.add(body);
+  // Badge
+  const badge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.22, 0.14, 0.06),
+    new THREE.MeshBasicMaterial({ color: 0xffcc00 })
+  );
+  badge.position.set(0, 0.95, 0.23);
+  g.add(badge);
+  // Head
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 10, 8),
+    new THREE.MeshLambertMaterial({ color: 0xc8956c })
+  );
+  head.position.y = 1.55;
+  head.castShadow = true;
+  g.add(head);
+  // Hat
+  const hat = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.35, 0.22, 8),
+    new THREE.MeshLambertMaterial({ color: 0x112244 })
+  );
+  hat.position.y = 1.78;
+  g.add(hat);
+  // Hat brim
+  const brim = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.45, 0.06, 8),
+    new THREE.MeshLambertMaterial({ color: 0x112244 })
+  );
+  brim.position.y = 1.67;
+  g.add(brim);
+  return g;
+}
+
+// ─── NPC MESH ─────────────────────────────────────────────────────────────────
+function createNPCMesh(jacketHex, hasCap, hasBeard) {
+  const g = new THREE.Group();
+  // Legs
+  [-0.18, 0.18].forEach(x => {
+    const leg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.5, 0.22),
+      new THREE.MeshLambertMaterial({ color: 0x333333 })
+    );
+    leg.position.set(x, 0.25, 0);
+    g.add(leg);
+  });
+  // Body
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(0.7, 0.65, 0.38),
+    new THREE.MeshLambertMaterial({ color: jacketHex })
+  );
+  body.position.y = 0.82;
+  g.add(body);
+  // Head
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 10, 8),
+    new THREE.MeshLambertMaterial({ color: 0xc8956c })
+  );
+  head.position.y = 1.44;
+  g.add(head);
+  // Cap
+  if (hasCap) {
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3, 0.33, 0.2, 8),
+      new THREE.MeshLambertMaterial({ color: 0x222222 })
+    );
+    cap.position.y = 1.65;
+    g.add(cap);
+    const capBrim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 0.4, 0.05, 8),
+      new THREE.MeshLambertMaterial({ color: 0x222222 })
+    );
+    capBrim.position.y = 1.56;
+    g.add(capBrim);
+  }
+  // Beard
+  if (hasBeard) {
+    const beard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.2, 0.08),
+      new THREE.MeshLambertMaterial({ color: 0x3a2a1a })
+    );
+    beard.position.set(0, 1.3, 0.2);
+    g.add(beard);
+  }
+  // Suspicion ring
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.75, 0.07, 6, 18),
+    new THREE.MeshBasicMaterial({ color: 0xffcc00, transparent:true, opacity:0 })
+  );
+  ring.rotation.x = Math.PI/2;
+  ring.position.y = 0.08;
+  g.add(ring);
+  g.userData.suspRing = ring;
+  // Selection ring
+  const selRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.9, 0.05, 6, 18),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent:true, opacity:0 })
+  );
+  selRing.rotation.x = Math.PI/2;
+  selRing.position.y = 0.06;
+  g.add(selRing);
+  g.userData.selRing = selRing;
+
+  return g;
+}
+
+// ─── SEARCH ZONE ──────────────────────────────────────────────────────────────
+function createSearchZone(pos, name) {
+  const g = new THREE.Group();
+  g.position.set(pos[0], 0, pos[2]);
+  // Crate
+  const crate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 0.9, 0.9),
+    new THREE.MeshLambertMaterial({ color: 0x7a5a2a })
+  );
+  crate.position.y = 0.45;
+  crate.castShadow = true;
+  g.add(crate);
+  // Cross detail
+  const line1 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 0.06, 0.06),
+    new THREE.MeshBasicMaterial({ color: 0x5a4010 })
+  );
+  line1.position.y = 0.45;
+  g.add(line1);
+  const line2 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.92, 0.06),
+    new THREE.MeshBasicMaterial({ color: 0x5a4010 })
+  );
+  line2.position.y = 0.45;
+  g.add(line2);
+  // Glow ring
+  const glow = new THREE.Mesh(
+    new THREE.TorusGeometry(0.65, 0.07, 6, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffcc00, transparent:true, opacity:0.9 })
+  );
+  glow.rotation.x = Math.PI/2;
+  glow.position.y = 0.08;
+  g.add(glow);
+  g.userData.glowRing = glow;
+  g.userData.name = name;
+  g.userData.searched = false;
+  g.userData.clue = null;
+  return g;
+}
+
+// ─── COLLISION ────────────────────────────────────────────────────────────────
+function checkCollision(x, z) {
+  const r = 0.55;
+  for (const b of G.buildings) {
+    const a = b.userData.aabb;
+    if (x+r > a.minX && x-r < a.maxX && z+r > a.minZ && z-r < a.maxZ) return true;
+  }
+  if (Math.abs(x) > 36 || Math.abs(z) > 36) return true;
+  return false;
+}
+
+function checkCollisionXZ(x, z, buildings) {
+  const r = 1.2;
+  for (const b of buildings) {
+    const a = b.userData ? b.userData.aabb : null;
+    if (!a) continue;
+    if (x+r > a.minX && x-r < a.maxX && z+r > a.minZ && z-r < a.maxZ) return true;
+  }
+  return false;
+}
+
+// ─── WAYPOINTS ────────────────────────────────────────────────────────────────
+function genWaypoints(count) {
+  const wps = [];
+  for (let i=0; i<count; i++) {
+    let x, z, tries=0;
+    do {
+      x = (Math.random()-0.5)*58;
+      z = (Math.random()-0.5)*58;
+      tries++;
+    } while (tries<60 && checkCollision(x, z));
+    wps.push(new THREE.Vector3(x, 0, z));
+  }
+  return wps;
+}
+
+// ─── CLUE GENERATION ─────────────────────────────────────────────────────────
+function generateClues(dhuTrait, trueCount, falseCount) {
+  const truePool = [
+    { cat:'JACKET',   text: CLUE_TEMPLATES.jacket(JACKET_NAMES[dhuTrait.jacketId].toLowerCase()), key:'jacket',  val: dhuTrait.jacketId },
+    { cat:'HEADWEAR', text: CLUE_TEMPLATES.cap(dhuTrait.hasCap),   key:'cap',    val: dhuTrait.hasCap },
+    { cat:'APPEARANCE',text: CLUE_TEMPLATES.beard(dhuTrait.hasBeard),key:'beard', val: dhuTrait.hasBeard },
+    { cat:'MOVEMENT', text: CLUE_TEMPLATES.speed(dhuTrait.fast),   key:'speed',  val: dhuTrait.fast },
+  ];
+  shuffle(truePool);
+  const selected = truePool.slice(0, Math.min(trueCount, truePool.length));
+  const falsePool = shuffle([...FALSE_CLUE_POOL]);
+  for (let i=0; i<falseCount && i<falsePool.length; i++) {
+    selected.push({ cat:'RUMOR', text: falsePool[i], key:'false', val:null });
+  }
+  return shuffle(selected);
+}
+
+// ─── SUSPICION SCORE ─────────────────────────────────────────────────────────
+function calcSuspicion(npc, collectedClues) {
+  let s = 0;
+  for (const cl of collectedClues) {
+    if (cl.key === 'false') continue;
+    if (cl.key === 'jacket' && npc.jacketId === cl.val) s += 3;
+    if (cl.key === 'cap'    && npc.hasCap   === cl.val) s += 2;
+    if (cl.key === 'beard'  && npc.hasBeard === cl.val) s += 2;
+    if (cl.key === 'speed'  && npc.fast     === cl.val) s += 2;
+  }
+  return s;
+}
+
+// ─── GROUND & SCENE SETUP ─────────────────────────────────────────────────────
+function buildScene(levelCfg) {
+  // Clear scene objects (keep lights)
+  while (scene.children.length > 0) scene.remove(scene.children[0]);
+
+  const night = levelCfg.night;
+  scene.background = new THREE.Color(levelCfg.skyColor);
+  scene.fog = new THREE.FogExp2(levelCfg.skyColor, levelCfg.fogDensity);
+
+  // Lights
+  if (night) {
+    const ambient = new THREE.AmbientLight(0x203050, 0.75);
+    scene.add(ambient);
+    const moon = new THREE.DirectionalLight(0x8090ff, 0.85);
+    moon.position.set(-20, 40, 20);
+    scene.add(moon);
+    // Street lamps (point lights scattered)
+    const lampPositions = [[-15,0,-15],[10,0,-15],[15,0,5],[-10,0,8],[5,0,18],[-5,0,-5]];
+    lampPositions.forEach(p => {
+      const lamp = new THREE.PointLight(0xffaa44, 1.5, 22);
+      lamp.position.set(p[0], 5, p[2]);
+      scene.add(lamp);
+      // Lamp post mesh
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 5, 6),
+        new THREE.MeshLambertMaterial({ color: 0x444444 })
+      );
+      post.position.set(p[0], 2.5, p[2]);
+      scene.add(post);
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xffcc88 })
+      );
+      bulb.position.set(p[0], 5.2, p[2]);
+      scene.add(bulb);
+    });
+    // Player lantern
+    const lantern = new THREE.PointLight(0xffcc66, 2.5, 20);
+    scene.add(lantern);
+    G.lantern = lantern;
+    G.lights.ambient = ambient;
+  } else {
+    const ambient = new THREE.AmbientLight(0xffd0a0, 0.55);
+    scene.add(ambient);
+    const sun = new THREE.DirectionalLight(0xfff5d0, 1.2);
+    sun.position.set(20, 40, 20);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 1024;
+    sun.shadow.mapSize.height = 1024;
+    sun.shadow.camera.near = 0.5;
+    sun.shadow.camera.far = 100;
+    sun.shadow.camera.left = -50;
+    sun.shadow.camera.right = 50;
+    sun.shadow.camera.top = 50;
+    sun.shadow.camera.bottom = -50;
+    scene.add(sun);
+    G.lights.ambient = ambient;
+    G.lights.sun = sun;
+    G.lantern = null;
+  }
+
+  // Ground
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 80, 20, 20),
+    new THREE.MeshLambertMaterial({ color: night ? 0x0a0a14 : 0x2a2820 })
+  );
+  ground.rotation.x = -Math.PI/2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Road grid (lighter stripes)
+  const roadMat = new THREE.MeshBasicMaterial({ color: night ? 0x18181e : 0x3a3830 });
+  // Horizontal roads
+  [-20, -6, 8, 22].forEach(z => {
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(80, 4), roadMat);
+    road.rotation.x = -Math.PI/2;
+    road.position.set(0, 0.01, z);
+    scene.add(road);
+  });
+  // Vertical roads
+  [-20, -6, 8, 22].forEach(x => {
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(4, 80), roadMat);
+    road.rotation.x = -Math.PI/2;
+    road.position.set(x, 0.01, 0);
+    scene.add(road);
+  });
+
+  // Road markings (dashed white lines)
+  const dashMat = new THREE.MeshBasicMaterial({ color: night ? 0x2a2a2a : 0x555550 });
+  for (let i=-36; i<36; i+=6) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 2.5), dashMat);
+    dash.rotation.x = -Math.PI/2;
+    dash.position.set(i, 0.02, -6);
+    scene.add(dash);
+    const dash2 = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.15), dashMat);
+    dash2.rotation.x = -Math.PI/2;
+    dash2.position.set(-6, 0.02, i);
+    scene.add(dash2);
+  }
+
+  // Boundary walls (thin)
+  const wallMat = new THREE.MeshLambertMaterial({ color: night ? 0x1a1a22 : 0x2a2822 });
+  [[0,0,36,80,0.4,0.8],[0,0,-36,80,0.4,0.8],[36,0,0,0.4,0.8,80],[-36,0,0,0.4,0.8,80]].forEach(w => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(w[3],w[4],w[5]), wallMat);
+    wall.position.set(w[0],w[1],w[2]);
+    scene.add(wall);
+  });
+
+  // Buildings
+  G.buildings = [];
+  levelCfg.buildings.forEach(cfg => {
+    const b = createBuilding(cfg);
+    scene.add(b);
+    G.buildings.push(b);
+  });
+
+  // Player
+  const playerGroup = createPlayer();
+  playerGroup.position.set(levelCfg.playerSpawn[0], levelCfg.playerSpawn[1], levelCfg.playerSpawn[2]);
+  scene.add(playerGroup);
+  G.player = { group: playerGroup };
+
+  // Pick Dhurandhar trait
+  const dhuTrait = pick(NPC_TRAIT_POOL);
+  G.dhurandharIdx = Math.floor(Math.random() * levelCfg.npcCount);
+
+  // Build NPC trait list
+  const usedTraits = new Set();
+  usedTraits.add(JSON.stringify(dhuTrait));
+  const npcTraits = [];
+  for (let i=0; i<levelCfg.npcCount; i++) {
+    if (i === G.dhurandharIdx) { npcTraits.push(dhuTrait); continue; }
+    let t;
+    let tries = 0;
+    do {
+      t = pick(NPC_TRAIT_POOL);
+      tries++;
+    } while (tries < 30 && usedTraits.has(JSON.stringify(t)));
+    usedTraits.add(JSON.stringify(t));
+    npcTraits.push(t);
+  }
+
+  // Create NPCs
+  G.npcs = [];
+  for (let i=0; i<levelCfg.npcCount; i++) {
+    const tr = npcTraits[i];
+    const mesh = createNPCMesh(JACKET_HEX[tr.jacketId], tr.hasCap, tr.hasBeard);
+    // spawn position
+    let sx, sz, st=0;
+    do {
+      sx = (Math.random()-0.5)*50;
+      sz = (Math.random()-0.5)*50;
+      st++;
+    } while (st<80 && checkCollision(sx, sz));
+    mesh.position.set(sx, 0, sz);
+    scene.add(mesh);
+
+    G.npcs.push({
+      group: mesh,
+      jacketId: tr.jacketId,
+      hasCap: tr.hasCap,
+      hasBeard: tr.hasBeard,
+      fast: tr.fast,
+      speed: tr.fast ? 3.8 : 2.0,
+      isDhurandhar: (i === G.dhurandharIdx),
+      suspicion: 0,
+      interrogated: false,
+      waypoints: genWaypoints(4),
+      wpIdx: 0,
+      name: `SUSPECT ${String.fromCharCode(65+i)}`,
+      alive: true,
+    });
+  }
+
+  // Generate clues
+  G.clues = generateClues(dhuTrait, levelCfg.trueClues, levelCfg.falseClues);
+  G.collectedClues = [];
+
+  // Assign clues to search zones, create zones
+  G.searchZones = [];
+  levelCfg.searchZonePositions.forEach((pos, idx) => {
+    const z = createSearchZone(pos, `ZONE ${idx+1}`);
+    if (idx < G.clues.length) {
+      z.userData.clue = G.clues[idx];
+    }
+    scene.add(z);
+    G.searchZones.push(z);
+  });
+
+  // Decorative objects — barrels, debris
+  const barrelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.7, 8);
+  const barrelMat = new THREE.MeshLambertMaterial({ color: 0x3a2a1a });
+  const barrelPositions = [[-8,0,-8],[8,0,-8],[-4,0,8],[4,0,-18],[18,0,10],[-18,0,10]];
+  barrelPositions.forEach(p => {
+    const barrel = new THREE.Mesh(barrelGeo, barrelMat);
+    barrel.position.set(p[0], 0.35, p[2]);
+    barrel.castShadow = true;
+    scene.add(barrel);
+  });
+
+  // Store dhurandhar trait on G for mission screen
+  G.dhuTrait = dhuTrait;
+}
+
+// ─── CAMERA FOLLOW ────────────────────────────────────────────────────────────
+const camTarget = new THREE.Vector3();
+const camLookAt = new THREE.Vector3();
+
+function updateCamera() {
+  if (!G.player) return;
+  const pp = G.player.group.position;
+  camTarget.set(pp.x, pp.y + 14, pp.z + 11);
+  camera.position.lerp(camTarget, 0.07);
+  camLookAt.set(pp.x, pp.y + 1, pp.z);
+  camera.lookAt(camLookAt);
+}
+
+// ─── PLAYER MOVEMENT ─────────────────────────────────────────────────────────
+function updatePlayer(dt) {
+  if (!G.gameRunning || G.gamePaused || G.gameOver || G.won) return;
+
+  let mx = 0, mz = 0;
+  if (keys['KeyW']    || keys['ArrowUp'])    mz = -1;
+  if (keys['KeyS']    || keys['ArrowDown'])  mz =  1;
+  if (keys['KeyA']    || keys['ArrowLeft'])  mx = -1;
+  if (keys['KeyD']    || keys['ArrowRight']) mx =  1;
+  if (joyState.active) { mx = joyState.dx; mz = joyState.dy; }
+
+  const len = Math.sqrt(mx*mx + mz*mz);
+  if (len > 0.05) {
+    const nx = mx/len, nz = mz/len;
+    const spd = 7 * dt;
+    const npx = G.player.group.position.x + nx*spd;
+    const npz = G.player.group.position.z + nz*spd;
+    if (!checkCollision(npx, G.player.group.position.z)) G.player.group.position.x = npx;
+    if (!checkCollision(G.player.group.position.x, npz)) G.player.group.position.z = npz;
+    G.player.group.rotation.y = Math.atan2(nx, nz) + Math.PI;
+    // Walk bob
+    G.player.group.position.y = Math.abs(Math.sin(Date.now()*0.012))*0.07;
+  }
+}
+
+// ─── NPC AI ───────────────────────────────────────────────────────────────────
+function updateNPC(npc, dt) {
+  if (!npc.alive || !G.gameRunning || G.gamePaused) return;
+  const pos = npc.group.position;
+  const wp = npc.waypoints[npc.wpIdx];
+  const dx = wp.x - pos.x, dz = wp.z - pos.z;
+  const d = Math.sqrt(dx*dx + dz*dz);
+  if (d < 0.6) {
+    npc.wpIdx = (npc.wpIdx + 1) % npc.waypoints.length;
+  } else {
+    const spd = npc.speed * dt;
+    const nx = pos.x + (dx/d)*spd;
+    const nz = pos.z + (dz/d)*spd;
+    if (!checkCollision(nx, pos.z)) pos.x = nx;
+    if (!checkCollision(pos.x, nz)) pos.z = nz;
+    npc.group.rotation.y = Math.atan2(dx/d, dz/d) + Math.PI;
+  }
+  // Walk bob
+  pos.y = Math.abs(Math.sin(Date.now()*0.006*npc.speed))*0.06;
+}
+
+// ─── INTERACTION ──────────────────────────────────────────────────────────────
+const INTERACT_RANGE = 4.5;
+const SEARCH_RANGE   = 3.5;
+
+function updateInteractions() {
+  if (!G.gameRunning || G.gamePaused || G.gameOver || G.won) return;
+  let nearest = null, nearestDist = Infinity;
+  const t = Date.now();
+
+  // Search zones
+  G.searchZones.forEach(z => {
+    const d = G.player.group.position.distanceTo(z.position);
+    const glow = z.userData.glowRing;
+    if (!z.userData.searched) {
+      const pct = Math.max(0, 1 - d/SEARCH_RANGE);
+      glow.material.opacity = 0.4 + Math.sin(t*0.004)*0.3;
+      glow.scale.setScalar(1 + Math.sin(t*0.003)*0.08);
+      if (d < SEARCH_RANGE && d < nearestDist) {
+        nearestDist = d; nearest = { type:'zone', obj:z };
+      }
+    } else {
+      glow.material.opacity = 0.1;
+    }
+  });
+
+  // NPCs
+  G.npcs.forEach(npc => {
+    if (!npc.alive) return;
+    const d = G.player.group.position.distanceTo(npc.group.position);
+    if (d < INTERACT_RANGE && d < nearestDist) {
+      nearestDist = d; nearest = { type:'npc', obj:npc };
+    }
+    // Selection ring
+    const selRing = npc.group.userData.selRing;
+    selRing.material.opacity = (d < INTERACT_RANGE) ? 0.35 + Math.sin(t*0.005)*0.15 : 0;
+    // Suspicion ring
+    const sp = npc.suspicion;
+    if (sp > 0) {
+      const ring = npc.group.userData.suspRing;
+      ring.material.opacity = Math.min(sp/9, 1)*0.9;
+      ring.material.color.setHex(sp >= 7 ? 0xff3333 : sp >= 4 ? 0xff8800 : 0xffcc00);
+      ring.scale.setScalar(1 + Math.sin(t*0.004)*0.07);
+      ring.rotation.z += 0.02;
+    }
+  });
+
+  G.focused = nearest;
+  updateContextButtons(nearest);
+
+  // Nearby label
+  const nl = document.getElementById('nearby-label');
+  if (nearest) {
+    nl.textContent = nearest.type === 'zone'
+      ? `Near: ${nearest.obj.userData.name}`
+      : `Near: ${nearest.obj.name}`;
+  } else {
+    nl.textContent = '';
+  }
+}
+
+// ─── CONTEXT BUTTONS ─────────────────────────────────────────────────────────
+function updateContextButtons(focused) {
+  const sb = document.getElementById('btn-search');
+  const ib = document.getElementById('btn-interrogate');
+  const ob = document.getElementById('btn-observe');
+  const cb = document.getElementById('btn-confirm');
+  const ab = document.getElementById('action-btns');
+
+  const zoneNear = focused?.type === 'zone' && !focused.obj.userData.searched;
+  const npcNear  = focused?.type === 'npc';
+
+  sb.style.display = zoneNear ? 'block' : 'none';
+  ib.style.display = npcNear  ? 'block' : 'none';
+  ob.style.display = npcNear  ? 'block' : 'none';
+  cb.style.display = npcNear  ? 'block' : 'none';
+  ab.style.display = (zoneNear || npcNear) ? 'flex' : 'none';
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+function doSearch(zone) {
+  if (!zone || zone.userData.searched) return;
+  SFX.btnClick();
+  zone.userData.searched = true;
+  zone.userData.glowRing.material.opacity = 0.1;
+  // Change crate color
+  zone.children[0].material.color.setHex(0x4a3a1a);
+
+  if (zone.userData.clue) {
+    const cl = zone.userData.clue;
+    G.collectedClues.push(cl);
+    // Update suspicion for all NPCs
+    G.npcs.forEach(npc => { npc.suspicion = calcSuspicion(npc, G.collectedClues); });
+    G.score += 50;
+    updateScoreDisplay();
+    SFX.clueFound();
+    openDialog('CLUE FOUND', `[${cl.cat}]`, cl.text, [
+      { label:'NOTED', fn: closeDialog, primary:true }
+    ]);
+    updateCluePanel();
+    showToast(`Clue found: ${cl.cat}`);
+  } else {
+    G.score -= 20;
+    G.wrongSearches++;
+    updateScoreDisplay();
+    SFX.wrongSearch();
+    openDialog('SEARCH', 'Nothing here.', 'The crate is empty. No useful information found.', [
+      { label:'OK', fn: closeDialog, primary:true }
+    ]);
+    showToast('Empty crate. -20 score');
+  }
+  updateHudClues();
+}
+
+function doInterrogate(npc) {
+  if (!npc || !npc.alive) return;
+  SFX.dialogOpen();
+  npc.interrogated = true;
+  let dlg;
+  if (npc.isDhurandhar) {
+    dlg = pick(DHURANDHAR_DLG);
+    npc.suspicion = Math.min(npc.suspicion + 2, 9);
+  } else if (npc.suspicion > 4) {
+    dlg = pick(SUSPECT_DLG);
+  } else {
+    dlg = pick(CIVILIAN_DLG);
+  }
+  G.score -= 10;
+  G.wrongInterrogates++;
+  updateScoreDisplay();
+  openDialog('INTERROGATION', npc.name, dlg, [
+    { label:'RELEASE', fn: closeDialog, primary:true },
+    { label:'CONFIRM IDENTITY', fn: ()=>{ closeDialog(); doConfirm(npc); } },
+  ]);
+}
+
+function doObserve(npc) {
+  if (!npc || !npc.alive) return;
+  SFX.btnClick();
+  const observations = [
+    "Avoids eye contact with officers.",
+    "Seems calm and relaxed.",
+    "Keeps glancing toward the alley.",
+    "Matches the clothing description.",
+    "Appears nervous, fidgeting constantly.",
+    "Walks with a slight limp.",
+    "Trying to blend into the crowd.",
+    "Looks around suspiciously.",
+    "Checks surroundings every few seconds.",
+    "Acting completely natural. Nothing unusual.",
+  ];
+  const obs = npc.isDhurandhar
+    ? pick(["Appears very nervous. Keeps checking exits.", "Matches the suspect profile closely!", "Glances at officers with anxiety. Very suspicious.", "Keeps looking around anxiously — guilty conscience?"])
+    : pick(observations);
+
+  openDialog('OBSERVATION', npc.name, obs, [
+    { label:'OK', fn: closeDialog, primary:true }
+  ]);
+}
+
+function doConfirm(npc) {
+  if (!npc || !npc.alive) return;
+  SFX.btnClick();
+  G.confirmAttempts++;
+  if (npc.isDhurandhar) {
+    // WIN!
+    SFX.victory();
+    G.gameRunning = false;
+    G.won = true;
+    npc.alive = false;
+    const elapsed = (Date.now() - G.startTime) / 1000;
+    G.score += Math.floor(G.timeLeft) * 5;
+    G.score = Math.max(0, G.score);
+    openDialog('CAUGHT!', 'DHURANDHAR ARRESTED', pick(CATCH_DLG), [
+      { label:'VICTORY! ▶', fn: ()=>{ closeDialog(); showVictory(); }, primary:true }
+    ]);
+  } else {
+    // WRONG
+    const pen = LEVEL_CONFIGS[G.level].wrongConfirmPenalty;
+    if (pen > 0) {
+      G.timeLeft -= pen;
+      G.score -= 100;
+      G.wrongConfirms++;
+      SFX.wrongConfirm();
+      showToast(`WRONG PERSON! -${pen}s time penalty!`);
+      openDialog('WRONG PERSON!', npc.name, `This is not Dhurandhar! ${pen > 0 ? `You lost ${pen} seconds.` : 'Be more careful!'} Keep searching.`, [
+        { label:'CONTINUE', fn: closeDialog, primary:true }
+      ]);
+    } else {
+      // Level 3 no time penalty but score drop
+      G.score -= 150;
+      G.wrongConfirms++;
+      SFX.wrongConfirm();
+      showToast('WRONG PERSON! -150 score');
+      openDialog('WRONG PERSON!', npc.name, `This is not Dhurandhar! Gather more clues before confirming!`, [
+        { label:'CONTINUE', fn: closeDialog, primary:true }
+      ]);
+    }
+    updateScoreDisplay();
+  }
+}
+
+// ─── DIALOG ───────────────────────────────────────────────────────────────────
+function openDialog(title, name, text, buttons) {
+  G.gamePaused = true;
+  const ov = document.getElementById('dialogOverlay');
+  document.getElementById('dlgTitle').textContent = title;
+  document.getElementById('dlgName').textContent  = name;
+  document.getElementById('dlgText').textContent  = text;
+  const btns = document.getElementById('dlgBtns');
+  btns.innerHTML = '';
+  (buttons||[]).forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'dlg-btn' + (b.primary?' primary':'');
+    btn.textContent = b.label;
+    btn.onclick = () => { SFX.btnClick(); b.fn(); };
+    btns.appendChild(btn);
+  });
+  ov.classList.add('open');
+}
+
+function closeDialog() {
+  document.getElementById('dialogOverlay').classList.remove('open');
+  if (G.gameRunning && !G.gameOver && !G.won) G.gamePaused = false;
+}
+
+// ─── HUD ──────────────────────────────────────────────────────────────────────
+function updateHudTimer() {
+  const el = document.getElementById('timer');
+  el.textContent = fmtTime(G.timeLeft);
+  if (G.timeLeft <= 10) {
+    el.style.color = '#ff2222';
+    el.style.textShadow = '0 0 14px #ff0000';
+  } else if (G.timeLeft <= 20) {
+    el.style.color = '#ff8800';
+    el.style.textShadow = '0 0 10px #ff6600';
+  } else {
+    el.style.color = '#ff4444';
+    el.style.textShadow = '0 0 8px #ff0000aa';
+  }
+}
+
+function updateHudClues() {
+  document.getElementById('clue-count').textContent = `Clues: ${G.collectedClues.length}/${G.clues.length}`;
+}
+
+function updateScoreDisplay() {
+  document.getElementById('score-display').textContent = `Score: ${Math.max(0,G.score)}`;
+}
+
+// ─── CLUE PANEL ───────────────────────────────────────────────────────────────
+function updateCluePanel() {
+  const list = document.getElementById('clueList');
+  if (G.collectedClues.length === 0) {
+    list.innerHTML = '<div style="color:#4b4744;font-size:.75rem;font-family:\'Space Grotesk\',sans-serif;letter-spacing:1px;">NO INTEL COLLECTED</div>';
+    return;
+  }
+  list.innerHTML = G.collectedClues.map(cl => `
+    <div class="clue-item">
+      <div class="ci-cat">${cl.cat}</div>
+      <div class="ci-text">${cl.text}</div>
+    </div>`).join('');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ─── TIMER ────────────────────────────────────────────────────────────────────
+let lastTimerSec = -1;
+function updateTimer(dt) {
+  if (!G.gameRunning || G.gamePaused || G.gameOver || G.won) return;
+  G.timeLeft -= dt;
+  if (G.timeLeft <= 0) {
+    G.timeLeft = 0;
+    triggerGameOver();
+    return;
+  }
+  const sec = Math.ceil(G.timeLeft);
+  if (sec !== lastTimerSec) {
+    lastTimerSec = sec;
+    if (sec <= 10) SFX.tickCritical();
+    else if (sec <= 20) SFX.tickWarn();
+    else SFX.tick();
+  }
+  updateHudTimer();
+}
+
+// ─── GAME OVER / VICTORY ──────────────────────────────────────────────────────
+function triggerGameOver() {
+  G.gameOver = true;
+  G.gameRunning = false;
+  SFX.gameOver();
+  document.getElementById('overMsg').textContent = G.timeLeft <= 0
+    ? "Hahaha! You were not able to find Dhurandhar. India is Great."
+    : "Mission failed. Better luck next time.";
+  showScreen('overScreen');
+}
+
+function showVictory() {
+  G.won = true;
+  G.gameRunning = false;
+  const elapsed = Math.floor((Date.now() - G.startTime)/1000);
+  G.score = Math.max(0, G.score);
+  const stats = document.getElementById('victoryStats');
+  stats.innerHTML = `
+    <div class="stat-row"><span class="sl">Final Score</span><span class="sv">${G.score}</span></div>
+    <div class="stat-row"><span class="sl">Time Remaining</span><span class="sv">${fmtTime(G.timeLeft)}</span></div>
+    <div class="stat-row"><span class="sl">Clues Collected</span><span class="sv">${G.collectedClues.length}/${G.clues.length}</span></div>
+    <div class="stat-row"><span class="sl">Wrong Confirms</span><span class="sv">${G.wrongConfirms}</span></div>
+    <div class="stat-row"><span class="sl">Level</span><span class="sv">${LEVEL_CONFIGS[G.level].label}</span></div>
+  `;
+  // Next level button
+  const nb = document.getElementById('btnNextLevel');
+  if (G.level < 3) {
+    nb.style.display = 'block';
+    nb.textContent = `LEVEL ${G.level+1} ▶`;
+  } else {
+    nb.style.display = 'none';
+  }
+  showScreen('victoryScreen');
+}
+
+// ─── SCREEN MANAGEMENT ────────────────────────────────────────────────────────
+function showScreen(id) {
+  ['menuScreen','howtoScreen','levelScreen','missionScreen','pauseScreen','overScreen','victoryScreen'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+  const inGame = id === null;
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('action-btns').style.display = 'none';
+  document.getElementById('muteBtn').style.display = inGame ? 'block' : 'none';
+  document.getElementById('cluePanelToggle').style.display = 'none';
+}
+
+function showGameHUD() {
+  ['menuScreen','howtoScreen','levelScreen','missionScreen','pauseScreen','overScreen','victoryScreen'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById('hud').style.display = 'block';
+  document.getElementById('muteBtn').style.display = 'block';
+  document.getElementById('cluePanelToggle').style.display = 'block';
+}
+
+// ─── GAME FLOW ────────────────────────────────────────────────────────────────
+function startGame(level) {
+  G.level = level;
+  const cfg = LEVEL_CONFIGS[level];
+
+  // Reset state
+  G.gameRunning = false;
+  G.gamePaused = false;
+  G.gameOver = false;
+  G.won = false;
+  G.focused = null;
+  G.timeLeft = cfg.timer;
+  G.score = 1000;
+  G.wrongConfirms = 0;
+  G.wrongSearches = 0;
+  G.wrongInterrogates = 0;
+  G.confirmAttempts = 0;
+  G.lantern = null;
+  lastTimerSec = -1;
+
+  buildScene(cfg);
+
+  // Mission screen setup
+  const dhu = G.dhuTrait;
+  document.getElementById('missionTitle').textContent = cfg.label;
+  document.getElementById('missionDesc').textContent = `Find Dhurandhar hiding among ${cfg.npcCount} civilians. ${cfg.trueClues} true clues, ${cfg.falseClues} false leads. You have ${cfg.timer} seconds.`;
+  document.getElementById('sc-jacket').textContent = '???';
+  document.getElementById('sc-cap').textContent    = '???';
+  document.getElementById('sc-beard').textContent  = '???';
+  document.getElementById('sc-speed').textContent  = '???';
+
+  updateHudTimer();
+  updateHudClues();
+  updateScoreDisplay();
+  updateCluePanel();
+  document.getElementById('level-label').textContent = cfg.label;
+  document.getElementById('cluePanel').classList.remove('open');
+
+  showScreen('missionScreen');
+}
+
+function beginMission() {
+  G.gameRunning = true;
+  G.gamePaused = false;
+  G.startTime = Date.now();
+  showGameHUD();
+  // Reset camera position
+  if (G.player) {
+    camera.position.set(G.player.group.position.x, 20, G.player.group.position.z + 18);
+  }
+}
+
+function pauseGame() {
+  G.gamePaused = true;
+  showScreen('pauseScreen');
+}
+
+function resumeGame() {
+  G.gamePaused = false;
+  showGameHUD();
+}
+
+// ─── MAIN LOOP ────────────────────────────────────────────────────────────────
+let lastTime = 0;
+function gameLoop(ts) {
+  requestAnimationFrame(gameLoop);
+  const dt = Math.min((ts - lastTime)/1000, 0.05);
+  lastTime = ts;
+
+  if (G.gameRunning && !G.gamePaused && !G.gameOver && !G.won) {
+    updatePlayer(dt);
+    G.npcs.forEach(npc => updateNPC(npc, dt));
+    updateInteractions();
+    updateTimer(dt);
+    // Lantern follows player
+    if (G.lantern && G.player) {
+      G.lantern.position.copy(G.player.group.position);
+      G.lantern.position.y += 2.5;
+    }
+    // Score bonus for time
+    G.score = Math.max(0, G.score);
+    updateScoreDisplay();
+  }
+
+  updateCamera();
+  renderer.render(scene, camera);
+}
+
+requestAnimationFrame(gameLoop);
+
+// ─── ORIENTATION SPLASH ───────────────────────────────────────────────────────
+// Show briefly on launch, then fade out and reveal the menu.
+(function() {
+  const el = document.getElementById('orientationScreen');
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+    setTimeout(() => { el.style.display = 'none'; }, 500);
+  }, 2200);
+})();
+
+// ─── BUTTON WIRING ────────────────────────────────────────────────────────────
+document.getElementById('btnPlay').onclick     = () => { SFX.btnClick(); showScreen('levelScreen'); };
+document.getElementById('btnHowto').onclick    = () => { SFX.btnClick(); showScreen('howtoScreen'); };
+document.getElementById('btnHowtoBack').onclick= () => { SFX.btnClick(); showScreen('menuScreen'); };
+document.getElementById('btnLevelBack').onclick= () => { SFX.btnClick(); showScreen('menuScreen'); };
+document.getElementById('btnLvl1').onclick     = () => { SFX.btnClick(); startGame(1); };
+document.getElementById('btnLvl2').onclick     = () => { SFX.btnClick(); startGame(2); };
+document.getElementById('btnLvl3').onclick     = () => { SFX.btnClick(); startGame(3); };
+document.getElementById('btnMissionStart').onclick = () => { SFX.btnClick(); beginMission(); };
+document.getElementById('btnMissionBack').onclick  = () => { SFX.btnClick(); showScreen('levelScreen'); };
+document.getElementById('pause-btn').onclick   = () => { SFX.btnClick(); pauseGame(); };
+document.getElementById('btnResume').onclick   = () => { SFX.btnClick(); resumeGame(); };
+document.getElementById('btnPauseMenu').onclick= () => { SFX.btnClick(); G.gameRunning=false; showScreen('menuScreen'); };
+document.getElementById('btnRetry').onclick    = () => { SFX.btnClick(); startGame(G.level); };
+document.getElementById('btnOverMenu').onclick = () => { SFX.btnClick(); showScreen('menuScreen'); };
+document.getElementById('btnNextLevel').onclick= () => { SFX.btnClick(); startGame(G.level+1); };
+document.getElementById('btnVictoryMenu').onclick = () => { SFX.btnClick(); showScreen('menuScreen'); };
+document.getElementById('muteBtn').onclick     = () => toggleMute();
+
+document.getElementById('btn-search').onclick      = () => { if (G.focused?.type==='zone') doSearch(G.focused.obj); };
+document.getElementById('btn-interrogate').onclick = () => { if (G.focused?.type==='npc') doInterrogate(G.focused.obj); };
+document.getElementById('btn-observe').onclick     = () => { if (G.focused?.type==='npc') doObserve(G.focused.obj); };
+document.getElementById('btn-confirm').onclick     = () => { if (G.focused?.type==='npc') doConfirm(G.focused.obj); };
+
+// Clue panel toggle
+document.getElementById('cluePanelToggle').onclick = () => {
+  SFX.btnClick();
+  document.getElementById('cluePanel').classList.toggle('open');
+};
+
+// Close dialog on overlay click
+document.getElementById('dialogOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('dialogOverlay')) closeDialog();
+});
+
+// Initial scene render (empty) before game starts
+scene.background = new THREE.Color(0x05050f);
+camera.lookAt(0, 0, 0);
+showScreen('menuScreen');
+</script>
+</body>
+</html>

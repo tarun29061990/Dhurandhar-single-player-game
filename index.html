@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Find Dhurandhar v2</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0a0f; color:#eee; font-family:'Arial Black',Arial,sans-serif; overflow:hidden; user-select:none; }
+#gameCanvas { display:block; cursor:crosshair; touch-action:none; }
+
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100; background:rgba(5,5,15,0.97); }
+.screen.hidden { display:none; }
+
+.title-glow { font-size:2.8rem; font-weight:900; color:#ff4444; text-shadow:0 0 20px #ff4444,0 0 40px #ff2222; letter-spacing:2px; text-align:center; }
+.subtitle { font-size:1rem; color:#aaa; margin-top:6px; letter-spacing:3px; text-transform:uppercase; }
+
+.btn { display:inline-block; padding:12px 32px; margin:8px; border:2px solid; border-radius:6px; cursor:pointer; font-size:1rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; transition:all .15s; }
+.btn-primary { background:#ff3333; border-color:#ff5555; color:#fff; }
+.btn-primary:hover { background:#ff5555; box-shadow:0 0 15px #ff3333; }
+.btn-secondary { background:transparent; border-color:#555; color:#ccc; }
+.btn-secondary:hover { border-color:#aaa; color:#fff; }
+.btn-green { background:#226622; border-color:#44aa44; color:#fff; }
+.btn-green:hover { background:#338833; box-shadow:0 0 15px #44aa44; }
+
+#howScreen .how-box { background:rgba(255,255,255,.05); border:1px solid #333; border-radius:10px; padding:24px 32px; max-width:520px; width:90%; }
+#howScreen h2 { color:#ffcc00; margin-bottom:14px; font-size:1.4rem; text-align:center; }
+#howScreen .how-item { margin:8px 0; line-height:1.5; font-size:.92rem; color:#ccc; }
+#howScreen .how-item span { color:#ffcc00; font-weight:700; }
+
+#levelScreen .level-cards { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:20px; }
+.level-card { background:rgba(255,255,255,.05); border:2px solid #333; border-radius:10px; padding:20px 24px; width:160px; cursor:pointer; text-align:center; transition:all .15s; }
+.level-card:hover { border-color:#ff4444; box-shadow:0 0 15px rgba(255,68,68,.3); transform:translateY(-3px); }
+.level-card .lc-num { font-size:2rem; font-weight:900; color:#ff4444; }
+.level-card .lc-diff { font-size:.8rem; text-transform:uppercase; letter-spacing:2px; color:#aaa; margin-bottom:8px; }
+.level-card .lc-info { font-size:.78rem; color:#888; line-height:1.6; }
+
+#pauseScreen h2 { font-size:2rem; color:#ffcc00; margin-bottom:24px; }
+
+#overScreen .over-msg { font-size:1.3rem; color:#ff4444; text-align:center; max-width:400px; line-height:1.6; margin-bottom:24px; font-style:italic; }
+
+#victoryScreen h2 { font-size:2.4rem; color:#44ff44; text-shadow:0 0 20px #44ff44; margin-bottom:16px; }
+#victoryScreen .v-stats { background:rgba(255,255,255,.07); border:1px solid #333; border-radius:8px; padding:18px 28px; margin-bottom:20px; min-width:280px; }
+#victoryScreen .v-stat { display:flex; justify-content:space-between; margin:6px 0; font-size:1rem; }
+#victoryScreen .v-stat .val { color:#ffcc00; font-weight:700; }
+
+#dialogOverlay { position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:200; display:flex; align-items:center; justify-content:center; }
+#dialogOverlay.hidden { display:none; }
+#dialogBox { background:#111827; border:2px solid #444; border-radius:10px; padding:24px 28px; max-width:380px; width:92%; text-align:center; }
+#dialogBox .dialog-title { font-size:.8rem; color:#888; text-transform:uppercase; letter-spacing:2px; margin-bottom:6px; }
+#dialogBox .dialog-text { font-size:1.05rem; color:#eee; line-height:1.5; margin-bottom:16px; }
+#dialogBox .dialog-clue { font-size:.9rem; color:#ffcc00; background:rgba(255,204,0,.1); border:1px solid #ffcc0040; border-radius:5px; padding:8px 12px; margin-bottom:14px; }
+#dialogBox .dialog-clue.hidden { display:none; }
+
+#cluePanel { position:fixed; right:0; top:0; bottom:0; width:230px; background:rgba(10,10,20,.95); border-left:1px solid #333; z-index:50; transform:translateX(100%); transition:transform .25s; overflow-y:auto; padding:60px 12px 12px; }
+#cluePanel.open { transform:translateX(0); }
+#cluePanel h3 { color:#ffcc00; font-size:.85rem; letter-spacing:2px; text-transform:uppercase; margin:10px 0 6px; }
+#cluePanel .clue-item { background:rgba(255,255,255,.05); border-left:3px solid #ffcc00; border-radius:3px; padding:6px 9px; margin-bottom:5px; font-size:.8rem; color:#ccc; line-height:1.4; }
+#cluePanelToggle { position:fixed; right:0; top:50%; transform:translateY(-50%); background:#222; border:1px solid #444; border-right:none; border-radius:6px 0 0 6px; padding:10px 6px; cursor:pointer; z-index:51; font-size:.7rem; color:#ffcc00; writing-mode:vertical-rl; letter-spacing:1px; }
+
+#toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.88); border:1px solid #555; border-radius:6px; padding:8px 18px; font-size:.88rem; color:#fff; z-index:300; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
+#muteBtn { position:fixed; top:8px; right:10px; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.65); border:1px solid #444; color:#fff; font-size:15px; cursor:pointer; z-index:400; display:flex; align-items:center; justify-content:center; transition:border-color .15s; }
+#muteBtn:hover { border-color:#ffcc00; }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+<button id="muteBtn" title="Toggle sound" onclick="SFX.toggleMute()">🔊</button>
+
+<!-- MENU -->
+<div id="menuScreen" class="screen">
+  <div class="title-glow">FIND DHURANDHAR</div>
+  <div class="subtitle">v2 &nbsp;&middot;&nbsp; Detective Deduction Game</div>
+  <div style="margin-top:36px;">
+    <button class="btn btn-primary" onclick="showScreen('levelScreen')">START GAME</button><br>
+    <button class="btn btn-secondary" onclick="showScreen('howScreen')">HOW TO PLAY</button>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div id="howScreen" class="screen hidden">
+  <div class="how-box">
+    <h2>HOW TO PLAY</h2>
+    <div class="how-item"><span>MOVE:</span> Click/tap anywhere on the map to walk your character there.</div>
+    <div class="how-item"><span>SEARCH:</span> Tap the SEARCH button, then tap a building when close (&lt;150px). Clues hidden in buildings update suspicion rings on NPCs.</div>
+    <div class="how-item"><span>INTERROGATE:</span> Tap INTERROGATE, then tap an NPC when close (&lt;80px). Safe but costs time if they're innocent.</div>
+    <div class="how-item"><span>CONFIRM:</span> When certain, tap CONFIRM then tap the suspect. Wrong guess = big penalty. Level 3 = INSTANT FAIL!</div>
+    <div class="how-item"><span>CLUES:</span> Suspicion rings appear around NPCs matching clues. Red ring = high suspicion = likely Dhurandhar.</div>
+    <div class="how-item"><span>SCORE:</span> Start with 1000. Earn bonus for time remaining and clues found. Lose points for wrong guesses.</div>
+    <br>
+    <div style="text-align:center;"><button class="btn btn-secondary" onclick="showScreen('menuScreen')">BACK</button></div>
+  </div>
+</div>
+
+<!-- LEVEL SELECT -->
+<div id="levelScreen" class="screen hidden">
+  <div class="title-glow" style="font-size:2rem;">SELECT LEVEL</div>
+  <div class="level-cards">
+    <div class="level-card" onclick="startLevel(1)">
+      <div class="lc-num">1</div>
+      <div class="lc-diff">Easy</div>
+      <div class="lc-info">5 NPCs<br>4 Zones<br>45 sec<br>-10s on wrong confirm</div>
+    </div>
+    <div class="level-card" onclick="startLevel(2)">
+      <div class="lc-num">2</div>
+      <div class="lc-diff">Medium</div>
+      <div class="lc-info">8 NPCs<br>8 Zones<br>60 sec<br>-15s on wrong confirm</div>
+    </div>
+    <div class="level-card" onclick="startLevel(3)">
+      <div class="lc-num">3</div>
+      <div class="lc-diff" style="color:#ff6644;">Hard &mdash; Night</div>
+      <div class="lc-info">12 NPCs<br>12 Zones<br>75 sec<br>INSTANT FAIL on wrong</div>
+    </div>
+  </div>
+  <div style="margin-top:20px;"><button class="btn btn-secondary" onclick="showScreen('menuScreen')">BACK</button></div>
+</div>
+
+<!-- PAUSE -->
+<div id="pauseScreen" class="screen hidden">
+  <h2>PAUSED</h2>
+  <button class="btn btn-green" onclick="resumeGame()">RESUME</button><br>
+  <button class="btn btn-secondary" onclick="restartLevel()">RESTART</button><br>
+  <button class="btn btn-secondary" onclick="showScreen('menuScreen')">MENU</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="overScreen" class="screen hidden">
+  <div class="over-msg" id="overMsg">Hahaha! You were not able to find Dhurandhar. India is Great.</div>
+  <button class="btn btn-primary" onclick="restartLevel()">RETRY</button>
+  <button class="btn btn-secondary" onclick="showScreen('menuScreen')">MENU</button>
+</div>
+
+<!-- VICTORY -->
+<div id="victoryScreen" class="screen hidden">
+  <h2>DHURANDHAR CAUGHT!</h2>
+  <div class="v-stats">
+    <div class="v-stat"><span>Base Score</span><span class="val" id="vBase">0</span></div>
+    <div class="v-stat"><span>Time Bonus (+5/sec)</span><span class="val" id="vTimeBonus">+0</span></div>
+    <div class="v-stat"><span>Clue Bonus (+50/clue)</span><span class="val" id="vClueBonus">+0</span></div>
+    <div class="v-stat"><span>Final Score</span><span class="val" id="vScore">0</span></div>
+    <div class="v-stat"><span>Time Remaining</span><span class="val" id="vTime">0s</span></div>
+    <div class="v-stat"><span>Clues Found</span><span class="val" id="vClues">0</span></div>
+  </div>
+  <div id="nextLevelBtn" style="display:inline-block;">
+    <button class="btn btn-green" onclick="goNextLevel()">NEXT LEVEL</button>
+  </div>
+  <button class="btn btn-secondary" onclick="restartLevel()">REPLAY</button>
+  <button class="btn btn-secondary" onclick="showScreen('menuScreen')">MENU</button>
+</div>
+
+<!-- DIALOG -->
+<div id="dialogOverlay" class="hidden">
+  <div id="dialogBox">
+    <div class="dialog-title" id="dialogTitle">NPC</div>
+    <div class="dialog-text" id="dialogText"></div>
+    <div class="dialog-clue hidden" id="dialogClue"></div>
+    <button class="btn btn-secondary" onclick="closeDialog()">DISMISS</button>
+  </div>
+</div>
+
+<!-- CLUE PANEL -->
+<div id="cluePanel">
+  <div style="color:#ffcc00;font-size:1rem;font-weight:700;margin-bottom:8px;">CLUE INVENTORY</div>
+  <div id="cluesAppearance"><h3>APPEARANCE</h3></div>
+  <div id="cluesLocation"><h3>LOCATION</h3></div>
+  <div id="cluesBehavior"><h3>BEHAVIOR</h3></div>
+</div>
+<div id="cluePanelToggle" onclick="toggleCluePanel()">CLUES</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════
+//  SOUND SYSTEM — Web Audio API, zero external files
+// ═══════════════════════════════════════════════════════════
+
+const SFX = (() => {
+  let _ac  = null;
+  let _muted = false;
+
+  function ac() {
+    if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (_ac.state === 'suspended') _ac.resume();
+    return _ac;
+  }
+
+  // Single oscillator tone
+  function tone({ freq=440, type='sine', vol=0.25, dur=0.08, dec=0.06, t=0 } = {}) {
+    if (_muted) return;
+    try {
+      const a = ac(), os = a.createOscillator(), gn = a.createGain();
+      os.connect(gn); gn.connect(a.destination);
+      os.type = type;
+      os.frequency.setValueAtTime(freq, a.currentTime + t);
+      gn.gain.setValueAtTime(0, a.currentTime + t);
+      gn.gain.linearRampToValueAtTime(vol, a.currentTime + t + 0.005);
+      gn.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + dur + dec);
+      os.start(a.currentTime + t);
+      os.stop(a.currentTime + t + dur + dec + 0.02);
+    } catch(e) {}
+  }
+
+  // White noise burst (for impact hits)
+  function noise({ vol=0.15, dur=0.1, t=0 } = {}) {
+    if (_muted) return;
+    try {
+      const a   = ac();
+      const buf = a.createBuffer(1, Math.ceil(a.sampleRate * (dur + 0.05)), a.sampleRate);
+      const d   = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), gn = a.createGain();
+      src.buffer = buf;
+      src.connect(gn); gn.connect(a.destination);
+      gn.gain.setValueAtTime(vol, a.currentTime + t);
+      gn.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t + dur);
+      src.start(a.currentTime + t);
+    } catch(e) {}
+  }
+
+  function seq(notes) { notes.forEach(n => tone(n)); }
+
+  const pub = {
+    // ── Timer ticks ──────────────────────────────────────
+    tick() {
+      tone({ freq:550, type:'sine', vol:0.07, dur:0.015, dec:0.025 });
+    },
+    tickWarn() {  // <15 s — higher, slightly louder
+      tone({ freq:740, type:'sine', vol:0.14, dur:0.018, dec:0.03 });
+    },
+    tickCritical() {  // <5 s — double-beep
+      tone({ freq:940, type:'square', vol:0.2, dur:0.02, dec:0.02, t:0 });
+      tone({ freq:940, type:'square', vol:0.2, dur:0.02, dec:0.02, t:0.06 });
+    },
+
+    // ── Positive events ──────────────────────────────────
+    clueFound() {
+      seq([
+        { freq:523,  type:'sine', vol:0.2,  dur:0.07, dec:0.06, t:0   },
+        { freq:659,  type:'sine', vol:0.22, dur:0.07, dec:0.06, t:0.1 },
+        { freq:784,  type:'sine', vol:0.28, dur:0.12, dec:0.1,  t:0.2 },
+      ]);
+    },
+    bonusTime() {
+      seq([
+        { freq:784,  type:'sine', vol:0.18, dur:0.05, dec:0.04, t:0    },
+        { freq:1047, type:'sine', vol:0.24, dur:0.09, dec:0.08, t:0.07 },
+      ]);
+    },
+
+    // ── Negative events ──────────────────────────────────
+    wrongSearch() {
+      tone({ freq:180, type:'sawtooth', vol:0.28, dur:0.08, dec:0.12 });
+      noise({ vol:0.08, dur:0.12, t:0.02 });
+    },
+    wrongInterrogate() {
+      tone({ freq:220, type:'sawtooth', vol:0.22, dur:0.1, dec:0.1 });
+    },
+    wrongConfirm() {
+      seq([
+        { freq:220, type:'square', vol:0.35, dur:0.14, dec:0.05, t:0    },
+        { freq:185, type:'square', vol:0.35, dur:0.14, dec:0.05, t:0.18 },
+        { freq:156, type:'square', vol:0.35, dur:0.2,  dec:0.08, t:0.36 },
+      ]);
+      noise({ vol:0.1, dur:0.38, t:0 });
+    },
+
+    // ── End states ───────────────────────────────────────
+    gameOver() {
+      seq([
+        { freq:392, type:'sawtooth', vol:0.28, dur:0.18, dec:0.08, t:0    },
+        { freq:330, type:'sawtooth', vol:0.26, dur:0.18, dec:0.08, t:0.22 },
+        { freq:277, type:'sawtooth', vol:0.26, dur:0.2,  dec:0.08, t:0.44 },
+        { freq:196, type:'sawtooth', vol:0.32, dur:0.4,  dec:0.2,  t:0.68 },
+      ]);
+    },
+    victory() {
+      seq([
+        { freq:523,  type:'sine', vol:0.26, dur:0.1,  dec:0.06, t:0    },
+        { freq:659,  type:'sine', vol:0.26, dur:0.1,  dec:0.06, t:0.13 },
+        { freq:784,  type:'sine', vol:0.26, dur:0.1,  dec:0.06, t:0.26 },
+        { freq:1047, type:'sine', vol:0.32, dur:0.28, dec:0.12, t:0.39 },
+        { freq:784,  type:'sine', vol:0.2,  dur:0.08, dec:0.05, t:0.72 },
+        { freq:1047, type:'sine', vol:0.38, dur:0.3,  dec:0.15, t:0.84 },
+        { freq:1319, type:'sine', vol:0.4,  dur:0.5,  dec:0.25, t:1.1  },
+      ]);
+    },
+
+    // ── UI sounds ────────────────────────────────────────
+    btnClick()   { tone({ freq:700, type:'sine', vol:0.1,  dur:0.015, dec:0.03 }); },
+    dialogOpen() { tone({ freq:480, type:'sine', vol:0.13, dur:0.04,  dec:0.08 }); },
+    modeToggle() { tone({ freq:600, type:'sine', vol:0.1,  dur:0.02,  dec:0.04 }); },
+
+    toggleMute() {
+      _muted = !_muted;
+      document.getElementById('muteBtn').textContent = _muted ? '🔇' : '🔊';
+    },
+    resume() { if (_ac && _ac.state === 'suspended') _ac.resume(); },
+  };
+
+  // Unlock AudioContext on first user interaction (required by browsers)
+  document.addEventListener('click',      () => pub.resume(), { passive:true });
+  document.addEventListener('touchstart', () => pub.resume(), { passive:true });
+
+  // Button click sounds via event delegation (excludes mute button)
+  document.addEventListener('click', e => {
+    if (e.target.matches('.btn') || e.target.closest('.btn')) pub.btnClick();
+  }, { passive:true });
+
+  return pub;
+})();
+
+// ═══════════════════════════════════════════════════════════
+//  CONSTANTS
+// ═══════════════════════════════════════════════════════════
+
+const JACKET_COLORS = {
+  black:'#1a1a1a', red:'#bb2222', blue:'#1a3aaa', green:'#1a5a22',
+  brown:'#7a4a1a', grey:'#666', white:'#cccccc', orange:'#cc5500'
+};
+
+const NPC_TRAIT_POOL = [
+  {jacketId:'black',  hasCap:true,  hasBeard:true,  fast:false},
+  {jacketId:'red',    hasCap:false, hasBeard:false, fast:true },
+  {jacketId:'blue',   hasCap:true,  hasBeard:false, fast:false},
+  {jacketId:'green',  hasCap:false, hasBeard:true,  fast:true },
+  {jacketId:'brown',  hasCap:true,  hasBeard:true,  fast:true },
+  {jacketId:'grey',   hasCap:false, hasBeard:false, fast:false},
+  {jacketId:'white',  hasCap:true,  hasBeard:false, fast:true },
+  {jacketId:'orange', hasCap:false, hasBeard:true,  fast:false},
+  {jacketId:'black',  hasCap:false, hasBeard:false, fast:true },
+  {jacketId:'red',    hasCap:true,  hasBeard:true,  fast:false},
+  {jacketId:'blue',   hasCap:false, hasBeard:true,  fast:false},
+  {jacketId:'green',  hasCap:true,  hasBeard:false, fast:true },
+];
+
+const LEVEL_CONFIGS = {
+  1:{npcCount:5,  timer:45, wrongConfirmPenalty:'time', confirmPenaltySec:10, difficulty:'Easy',   night:false, trueClues:2, falseClues:2},
+  2:{npcCount:8,  timer:60, wrongConfirmPenalty:'time', confirmPenaltySec:15, difficulty:'Medium', night:false, trueClues:3, falseClues:3},
+  3:{npcCount:12, timer:75, wrongConfirmPenalty:'fail', confirmPenaltySec:0,  difficulty:'Hard',   night:true,  trueClues:4, falseClues:4},
+};
+
+const LEVEL_BUILDINGS = {
+  1:[
+    {dx:70,  dy:105, dw:135, dh:90,  name:'CHAI STALL',   col:'#3a2518'},
+    {dx:295, dy:120, dw:155, dh:100, name:'WAREHOUSE',    col:'#1a2f18'},
+    {dx:510, dy:105, dw:125, dh:88,  name:'MOSQUE',       col:'#181838'},
+    {dx:175, dy:310, dw:140, dh:92,  name:'DHABA',        col:'#282808'},
+    {dx:395, dy:320, dw:145, dh:88,  name:'MARKET STALL', col:'#302010'},
+  ],
+  2:[
+    {dx:50,  dy:88,  dw:120, dh:83,  name:'MARKET',      col:'#3a2518'},
+    {dx:238, dy:73,  dw:140, dh:93,  name:'WAREHOUSE A', col:'#1a2f18'},
+    {dx:440, dy:88,  dw:130, dh:83,  name:'DOCK',        col:'#0a1a2a'},
+    {dx:58,  dy:255, dw:125, dh:88,  name:'DHABA',       col:'#282808'},
+    {dx:255, dy:248, dw:140, dh:83,  name:'POLICE POST', col:'#0a0a28'},
+    {dx:450, dy:252, dw:130, dh:88,  name:'MOSQUE',      col:'#181838'},
+    {dx:138, dy:398, dw:130, dh:78,  name:'WAREHOUSE B', col:'#1a2518'},
+    {dx:385, dy:403, dw:135, dh:78,  name:'SAFEHOUSE',   col:'#2a1808'},
+  ],
+  3:[
+    {dx:38,  dy:80,  dw:110, dh:78,  name:'SAFEHOUSE',   col:'#2a1a0a'},
+    {dx:203, dy:68,  dw:130, dh:83,  name:'WAREHOUSE A', col:'#0a2010'},
+    {dx:395, dy:73,  dw:120, dh:78,  name:'DOCK A',      col:'#080f1a'},
+    {dx:558, dy:78,  dw:110, dh:78,  name:'ROOFTOP',     col:'#1a0808'},
+    {dx:38,  dy:240, dw:110, dh:78,  name:'DHABA',       col:'#1e1e08'},
+    {dx:205, dy:233, dw:130, dh:83,  name:'MARKET',      col:'#1a0808'},
+    {dx:396, dy:238, dw:120, dh:78,  name:'DOCK B',      col:'#080a1a'},
+    {dx:558, dy:242, dw:110, dh:78,  name:'MOSQUE',      col:'#080818'},
+    {dx:88,  dy:398, dw:120, dh:73,  name:'WORKSHOP',    col:'#1a1008'},
+    {dx:265, dy:393, dw:130, dh:78,  name:'WAREHOUSE B', col:'#0a1808'},
+    {dx:448, dy:398, dw:120, dh:73,  name:'HIDEOUT',     col:'#180808'},
+    {dx:608, dy:400, dw:68,  dh:70,  name:'ALLEY',       col:'#0a0808'},
+  ],
+};
+
+const CIVILIAN_DIALOGUES = [
+  "Bhai main kuch nahi jaanta! Main toh sirf chai pee raha tha!",
+  "Mujhe mat pakdo officer! My taxes are fully paid, I swear!",
+  "Kaun Dhurandhar? Maine koi aisa banda nahi dekha!",
+  "Yaar galat banda pakad liya — main toh delivery boy hoon!",
+  "Constitution padha hai? Mujhe interrogate karne ka koi haq nahi!",
+  "Main bilkul innocent hoon, cricket dekh raha tha!"
+];
+const SUSPECT_DIALOGUES = [
+  "Main suspicious lagta hoon? Ye toh discrimination hai bhai!",
+  "Tumhare paas warrant hai? Show me the warrant first!",
+  "Ek phone call ka haq hai mujhe. Call my lawyer!",
+  "Main innocent hoon. Dhurandhar? Never heard of him.",
+  "Sach mein main yahan sirf biryani khane aya tha!",
+  "Galat jagah dhundh rahe ho officer sahab. Move along."
+];
+const DHURANDHAR_DIALOGUES = [
+  "Nahi nahi nahi!! Itne saare officers mein se tumne mujhe pakad liya?! Kya investigator ho bhai!",
+  "Pakad liya?? Main toh aaj raat Pakistan jaane wala tha! One more hour chahiye tha!",
+  "Game over mere liye. Maan gaya tumko. Tumhari detective skills TOPH hain bhai!",
+  "Theek hai pakad lo. Lekin yeh sab India ka conspiracy hai — main expose karunga!"
+];
+
+const ACTION_BTNS = [
+  {id:'search',      label:'SEARCH',      emoji:'🔍', col:'#1a3060'},
+  {id:'interrogate', label:'INTERROGATE', emoji:'💬', col:'#301a60'},
+  {id:'confirm',     label:'CONFIRM',     emoji:'✔', col:'#601a1a'},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  CANVAS & SCALE
+// ═══════════════════════════════════════════════════════════
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const DS_W = 700, DS_H = 510;
+const HUD_H = 55, ACTIONBAR_H = 62;
+
+let scale = 1, offsetX = 0, offsetY = 0, canvasW = 0, canvasH = 0;
+
+function resizeCanvas() {
+  canvasW = window.innerWidth;
+  canvasH = window.innerHeight;
+  canvas.width  = canvasW;
+  canvas.height = canvasH;
+  const avH = canvasH - HUD_H - ACTIONBAR_H;
+  scale   = Math.min(canvasW / DS_W, avH / DS_H, 1.6);
+  offsetX = (canvasW - DS_W * scale) / 2;
+  offsetY = HUD_H + (avH - DS_H * scale) / 2;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function toDesign(sx, sy) { return {x:(sx-offsetX)/scale, y:(sy-offsetY)/scale}; }
+
+// ═══════════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════════
+
+let G = {};
+let currentLevel = 1;
+let gameRunning = false;
+let gamePaused  = false;
+let animFrameId = null;
+let timerInterval = null;
+let toastTimeout  = null;
+
+// ═══════════════════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════════════════
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function dist(x1,y1,x2,y2) { return Math.sqrt((x2-x1)**2+(y2-y1)**2); }
+function randInt(mn,mx) { return Math.floor(Math.random()*(mx-mn+1))+mn; }
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function clamp(v,mn,mx) { return v<mn?mn:v>mx?mx:v; }
+
+// ═══════════════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('hidden');
+  if (id !== 'pauseScreen') {
+    gameRunning = false;
+    gamePaused  = false;
+  }
+}
+
+function toggleCluePanel() {
+  const panel = document.getElementById('cluePanel');
+  panel.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════
+
+function showToast(msg, color='#fff') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.color = color;
+  t.style.opacity = '1';
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=>{ t.style.opacity='0'; }, 2400);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DIALOG
+// ═══════════════════════════════════════════════════════════
+
+let _dialogCb = null;
+
+function openDialog(title, text, clueText, cb) {
+  SFX.dialogOpen();
+  document.getElementById('dialogTitle').textContent = title;
+  document.getElementById('dialogText').textContent  = text;
+  const clueEl = document.getElementById('dialogClue');
+  if (clueText) {
+    clueEl.textContent = 'CLUE: ' + clueText;
+    clueEl.classList.remove('hidden');
+  } else {
+    clueEl.classList.add('hidden');
+  }
+  document.getElementById('dialogOverlay').classList.remove('hidden');
+  _dialogCb = cb || null;
+}
+
+function closeDialog() {
+  document.getElementById('dialogOverlay').classList.add('hidden');
+  const cb = _dialogCb;
+  _dialogCb = null;
+  if (cb) cb();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CLUE PANEL REFRESH
+// ═══════════════════════════════════════════════════════════
+
+function refreshCluePanel() {
+  ['Appearance','Location','Behavior'].forEach(cat => {
+    const el = document.getElementById('clues'+cat);
+    el.innerHTML = `<h3>${cat.toUpperCase()}</h3>`;
+  });
+  if (!G.collectedClues) return;
+  G.collectedClues.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'clue-item';
+    div.textContent = c.text;
+    const cat = c.category === 'APPEARANCE' ? 'Appearance'
+               : c.category === 'LOCATION'  ? 'Location' : 'Behavior';
+    document.getElementById('clues'+cat).appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BUILDING HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function _inBuilding(x, y, buildings) {
+  for (const b of buildings) {
+    if (x>=b.dx && x<=b.dx+b.dw && y>=b.dy && y<=b.dy+b.dh) return true;
+  }
+  return false;
+}
+
+function safePos(buildings) {
+  let x, y, tries=0;
+  do {
+    x = randInt(25, DS_W-25);
+    y = randInt(25, DS_H-25);
+    tries++;
+  } while (tries<200 && _inBuilding(x,y,buildings));
+  return {x, y};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NPC GENERATION
+// ═══════════════════════════════════════════════════════════
+
+function generateNPCs(cfg, buildings) {
+  const pool = shuffle(NPC_TRAIT_POOL).slice(0, cfg.npcCount);
+  return pool.map((traits, i) => {
+    const pos = safePos(buildings);
+    const isDhurandhar = (i === 0);
+    return {
+      id: isDhurandhar ? 'dhurandhar' : `npc_${i}`,
+      isDhurandhar,
+      x: pos.x, y: pos.y,
+      tx: pos.x, ty: pos.y,
+      jacket: {id: traits.jacketId, color: JACKET_COLORS[traits.jacketId], label: traits.jacketId},
+      hasCap: traits.hasCap,
+      hasBeard: traits.hasBeard,
+      fast: traits.fast,
+      suspicion: 0,
+      speed: traits.fast ? 1.1 : 0.55,
+      moveTimer: randInt(60, 180),
+      roleLabel: isDhurandhar ? 'SUSPECT' : (Math.random()<0.45 ? 'SUSPECT' : 'CIVILIAN'),
+    };
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CLUE GENERATION
+// ═══════════════════════════════════════════════════════════
+
+function generateClues(target, allNpcs, trueCount, falseCount, buildings) {
+  const trueOpts = [
+    {category:'APPEARANCE', text:`Wearing a ${target.jacket.label} jacket`,                              matches: n => n.jacket.id===target.jacket.id},
+    {category:'APPEARANCE', text: target.hasCap  ? 'Spotted wearing a cap'         : 'Not wearing any hat',   matches: n => n.hasCap===target.hasCap},
+    {category:'APPEARANCE', text: target.hasBeard? 'Has a visible beard'            : 'Clean-shaven face',     matches: n => n.hasBeard===target.hasBeard},
+    {category:'BEHAVIOR',   text: target.fast    ? 'Moves quickly and nervously'   : 'Moves slowly, tries to blend in', matches: n => n.fast===target.fast},
+    {category:'LOCATION',   text:`Last seen near the ${pick(buildings).name}`,                           matches: ()=>false},
+  ];
+  const trueClues = shuffle(trueOpts).slice(0, trueCount).map(c=>({...c, isTrue:true}));
+
+  const others = allNpcs.filter(n=>!n.isDhurandhar);
+  const falseOpts = others.flatMap(d => [
+    {category:'APPEARANCE', text:`Wearing a ${d.jacket.label} jacket`,                           matches: n=>n.jacket.id===d.jacket.id, isTrue:false},
+    {category:'APPEARANCE', text: d.hasCap?'Someone saw him with a cap':'Witness says no hat was worn', matches: n=>n.hasCap===d.hasCap, isTrue:false},
+  ]);
+  const falseClues = shuffle(falseOpts).slice(0, falseCount).map(c=>({...c, isTrue:false}));
+
+  return {trueClues, falseClues};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ZONE ASSIGNMENT
+// ═══════════════════════════════════════════════════════════
+
+function assignCluesToZones(buildings, trueClues, falseClues) {
+  const zones = shuffle([...buildings]);
+  const allClues = [...trueClues, ...falseClues];
+  allClues.forEach((clue, i) => { if (i<zones.length) zones[i].clue = clue; });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SUSPICION UPDATE
+// ═══════════════════════════════════════════════════════════
+
+function updateSuspicion(clue) {
+  if (!G.npcs) return;
+  G.npcs.forEach(npc => {
+    if (typeof clue.matches==='function' && clue.matches(npc)) {
+      npc.suspicion = Math.min(10, npc.suspicion + 2);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  START LEVEL
+// ═══════════════════════════════════════════════════════════
+
+function startLevel(level) {
+  currentLevel = level;
+  const cfg = LEVEL_CONFIGS[level];
+  const buildings = LEVEL_BUILDINGS[level].map(b => ({...b, searched:false, clue:null}));
+
+  const npcs = generateNPCs(cfg, buildings);
+  const dhurandhar = npcs[0]; // always index 0 after generateNPCs
+
+  const {trueClues, falseClues} = generateClues(dhurandhar, npcs, cfg.trueClues, cfg.falseClues, buildings);
+  assignCluesToZones(buildings, trueClues, falseClues);
+
+  const sp = safePos(buildings);
+
+  G = {
+    level, cfg, buildings, npcs, dhurandhar,
+    player: {x: DS_W/2, y: DS_H*0.7, tx: DS_W/2, ty: DS_H*0.7},
+    timer: cfg.timer,
+    score: 1000,
+    mode: null,
+    collectedClues: [],
+    firstClue: false,
+    gameOver: false,
+    won: false,
+    frame: 0,
+    flashTick: 0,
+  };
+
+  // Reset UI
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('cluePanel').classList.remove('open');
+  refreshCluePanel();
+
+  // Timer
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(timerTick, 1000);
+
+  // Loop
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  gameRunning = true;
+  gamePaused  = false;
+  gameLoop();
+}
+
+function restartLevel() {
+  if (timerInterval) clearInterval(timerInterval);
+  if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+  startLevel(currentLevel);
+}
+
+function goNextLevel() {
+  if (currentLevel < 3) startLevel(currentLevel + 1);
+  else showScreen('menuScreen');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════════
+
+function timerTick() {
+  if (!gameRunning || gamePaused || G.gameOver || G.won) return;
+  G.timer--;
+  if      (G.timer <= 5)  SFX.tickCritical();
+  else if (G.timer <= 15) SFX.tickWarn();
+  else                    SFX.tick();
+  if (G.timer <= 0) { G.timer = 0; triggerGameOver(); }
+}
+
+function addTime(sec) {
+  if (!G) return;
+  G.timer = Math.max(0, G.timer + sec);
+  if (sec > 0) SFX.bonusTime();
+}
+
+function triggerGameOver() {
+  G.gameOver = true;
+  gameRunning = false;
+  SFX.gameOver();
+  if (timerInterval) clearInterval(timerInterval);
+  if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+  setTimeout(() => {
+    document.getElementById('overMsg').textContent =
+      "Hahaha! You were not able to find Dhurandhar. India is Great.";
+    showScreen('overScreen');
+  }, 500);
+}
+
+function triggerVictory() {
+  G.won = true;
+  gameRunning = false;
+  SFX.victory();
+  if (timerInterval) clearInterval(timerInterval);
+  if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+
+  const timeBonus = G.timer * 5;
+  const clueBonus = G.collectedClues.length * 50;
+  const finalScore = G.score + timeBonus + clueBonus;
+
+  document.getElementById('vBase').textContent     = G.score;
+  document.getElementById('vTimeBonus').textContent = '+' + timeBonus;
+  document.getElementById('vClueBonus').textContent = '+' + clueBonus;
+  document.getElementById('vScore').textContent    = finalScore;
+  document.getElementById('vTime').textContent     = G.timer + 's';
+  document.getElementById('vClues').textContent    = G.collectedClues.length;
+  document.getElementById('nextLevelBtn').style.display = currentLevel < 3 ? 'inline-block' : 'none';
+
+  setTimeout(() => showScreen('victoryScreen'), 400);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PAUSE
+// ═══════════════════════════════════════════════════════════
+
+function pauseGame() {
+  if (!gameRunning || gamePaused) return;
+  gamePaused = true;
+  showScreen('pauseScreen');
+}
+
+function resumeGame() {
+  if (!gamePaused) return;
+  gamePaused = false;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  gameRunning = true;
+  gameLoop();
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (gameRunning && !gamePaused) pauseGame();
+    else if (gamePaused) resumeGame();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════════════════════
+
+function setMode(m) {
+  if (!G || G.gameOver || G.won) return;
+  G.mode = (G.mode === m) ? null : m;
+  SFX.modeToggle();
+}
+
+function doSearch(b) {
+  if (b.searched) { showToast('Already searched!', '#888'); return; }
+  b.searched = true;
+  if (!b.clue) {
+    addTime(-3);
+    G.score = Math.max(0, G.score - 20);
+    SFX.wrongSearch();
+    showToast('-3s  Nothing found here', '#ff8800');
+    openDialog(b.name, 'Nothing useful here. Time wasted.', null, null);
+  } else {
+    const clue = b.clue;
+    G.collectedClues.push(clue);
+    updateSuspicion(clue);
+    G.score += 50;
+    SFX.clueFound();
+    if (!G.firstClue) {
+      G.firstClue = true;
+      addTime(2);
+      showToast('+2s BONUS! First clue found!', '#44ff44');
+    }
+    refreshCluePanel();
+    openDialog('CLUE FOUND — ' + b.name, 'A witness at this location reported:', clue.text, null);
+  }
+}
+
+function doInterrogate(npc) {
+  if (npc.isDhurandhar) {
+    SFX.modeToggle();
+    openDialog('SUSPICIOUS CHARACTER', pick(DHURANDHAR_DIALOGUES), null, null);
+    showToast('This person seems very nervous...', '#ffcc00');
+  } else {
+    const isSuspect = npc.roleLabel === 'SUSPECT';
+    addTime(-2);
+    G.score = Math.max(0, G.score - 50);
+    SFX.wrongInterrogate();
+    showToast('-2s  Not the target', '#ff8800');
+    openDialog(isSuspect ? 'SUSPICIOUS PERSON' : 'CIVILIAN', pick(isSuspect ? SUSPECT_DIALOGUES : CIVILIAN_DIALOGUES), null, null);
+  }
+}
+
+function doConfirm(npc) {
+  if (npc.isDhurandhar) {
+    openDialog('DHURANDHAR CAUGHT!', pick(DHURANDHAR_DIALOGUES), null, () => triggerVictory());
+  } else {
+    SFX.wrongConfirm();
+    if (G.cfg.wrongConfirmPenalty === 'fail') {
+      openDialog('WRONG TARGET!', 'That is NOT Dhurandhar! On Level 3 a wrong accusation is INSTANT FAIL!', null, () => triggerGameOver());
+    } else {
+      addTime(-G.cfg.confirmPenaltySec);
+      G.score = Math.max(0, G.score - 100);
+      showToast(`-${G.cfg.confirmPenaltySec}s PENALTY! Wrong target!`, '#ff3333');
+      openDialog('WRONG TARGET!', `That is NOT Dhurandhar! You lost ${G.cfg.confirmPenaltySec} seconds. Keep looking!`, null, null);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INPUT
+// ═══════════════════════════════════════════════════════════
+
+function handleMapClick(sx, sy) {
+  if (!gameRunning || gamePaused || !G || G.gameOver || G.won) return;
+  if (!document.getElementById('dialogOverlay').classList.contains('hidden')) return;
+
+  // Check action bar first (handled separately via capture listener)
+  if (sy >= canvasH - ACTIONBAR_H) return;
+  // Check HUD
+  if (sy < HUD_H) return;
+
+  const {x, y} = toDesign(sx, sy);
+  if (x < 0 || x > DS_W || y < 0 || y > DS_H) return;
+
+  // SEARCH MODE — click building
+  if (G.mode === 'search') {
+    for (const b of G.buildings) {
+      if (x>=b.dx && x<=b.dx+b.dw && y>=b.dy && y<=b.dy+b.dh) {
+        const cx = b.dx+b.dw/2, cy = b.dy+b.dh/2;
+        if (dist(G.player.x, G.player.y, cx, cy) <= 150) {
+          doSearch(b);
+        } else {
+          showToast('Move closer to this building first!', '#ff8800');
+          G.player.tx = clamp(cx + randInt(-20,20), 10, DS_W-10);
+          G.player.ty = clamp(cy + randInt(-20,20), 10, DS_H-10);
+        }
+        return;
+      }
+    }
+  }
+
+  // INTERROGATE / CONFIRM — click NPC
+  if (G.mode === 'interrogate' || G.mode === 'confirm') {
+    for (const npc of G.npcs) {
+      if (dist(x, y, npc.x, npc.y) < 24) {
+        if (dist(G.player.x, G.player.y, npc.x, npc.y) <= 80) {
+          if (G.mode === 'interrogate') doInterrogate(npc);
+          else doConfirm(npc);
+        } else {
+          showToast('Get closer to this person first!', '#ff8800');
+          G.player.tx = clamp(npc.x + randInt(-15,15), 10, DS_W-10);
+          G.player.ty = clamp(npc.y + randInt(-15,15), 10, DS_H-10);
+        }
+        return;
+      }
+    }
+  }
+
+  // MOVE PLAYER
+  G.player.tx = clamp(x, 8, DS_W-8);
+  G.player.ty = clamp(y, 8, DS_H-8);
+}
+
+// Action bar — use capture so it fires before map click
+function handleActionBarClick(sx, sy) {
+  if (!gameRunning || gamePaused || !G || G.gameOver || G.won) return;
+  if (sy < canvasH - ACTIONBAR_H) return;
+  for (const btn of ACTION_BTNS) {
+    if (!btn._bx) continue;
+    if (sx>=btn._bx && sx<=btn._bx+btn._bw && sy>=btn._by && sy<=btn._by+btn._bh) {
+      setMode(btn.id);
+      return;
+    }
+  }
+}
+
+canvas.addEventListener('click', e => {
+  handleActionBarClick(e.clientX, e.clientY);
+  handleMapClick(e.clientX, e.clientY);
+});
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  handleActionBarClick(t.clientX, t.clientY);
+  handleMapClick(t.clientX, t.clientY);
+}, {passive:false});
+
+// ═══════════════════════════════════════════════════════════
+//  GAME LOOP
+// ═══════════════════════════════════════════════════════════
+
+function gameLoop() {
+  if (!gameRunning || gamePaused || G.gameOver || G.won) return;
+  update();
+  drawGame();
+  animFrameId = requestAnimationFrame(gameLoop);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UPDATE
+// ═══════════════════════════════════════════════════════════
+
+function update() {
+  G.frame++;
+  G.flashTick = (G.flashTick + 1) % 60;
+
+  // Player movement
+  const PSPEED = 3.8;
+  const pdx = G.player.tx - G.player.x;
+  const pdy = G.player.ty - G.player.y;
+  const pd  = Math.sqrt(pdx*pdx + pdy*pdy);
+  if (pd > 0.5) {
+    const mv = Math.min(PSPEED, pd);
+    G.player.x += (pdx/pd)*mv;
+    G.player.y += (pdy/pd)*mv;
+  }
+  G.player.x = clamp(G.player.x, 6, DS_W-6);
+  G.player.y = clamp(G.player.y, 6, DS_H-6);
+
+  // NPC movement
+  for (const npc of G.npcs) {
+    npc.moveTimer--;
+    if (npc.moveTimer <= 0) {
+      npc.moveTimer = randInt(80, 220);
+      const p = safePos(G.buildings);
+      npc.tx = p.x; npc.ty = p.y;
+    }
+    const ndx = npc.tx - npc.x;
+    const ndy = npc.ty - npc.y;
+    const nd  = Math.sqrt(ndx*ndx + ndy*ndy);
+    if (nd > 0.5) {
+      const mv = Math.min(npc.speed, nd);
+      npc.x += (ndx/nd)*mv;
+      npc.y += (ndy/nd)*mv;
+    }
+    npc.x = clamp(npc.x, 6, DS_W-6);
+    npc.y = clamp(npc.y, 6, DS_H-6);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAW
+// ═══════════════════════════════════════════════════════════
+
+function drawGame() {
+  ctx.clearRect(0,0,canvasW,canvasH);
+
+  const night = G.cfg && G.cfg.night;
+
+  // Full background
+  ctx.fillStyle = night ? '#03030a' : '#0e0e18';
+  ctx.fillRect(0,0,canvasW,canvasH);
+
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.scale(scale, scale);
+
+  drawMap(night);
+  drawBuildings();
+  drawNPCs();
+  drawPlayer();
+
+  ctx.restore();
+
+  drawHUD();
+  drawActionBar();
+}
+
+function drawMap(night) {
+  // Street base
+  ctx.fillStyle = night ? '#060610' : '#11121c';
+  ctx.fillRect(0, 0, DS_W, DS_H);
+
+  // Grid
+  ctx.strokeStyle = night ? 'rgba(100,100,255,0.04)' : 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let x=0; x<DS_W; x+=70) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,DS_H); ctx.stroke(); }
+  for (let y=0; y<DS_H; y+=60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(DS_W,y); ctx.stroke(); }
+
+  // Night vignette + player glow
+  if (night && G.player) {
+    const grad = ctx.createRadialGradient(G.player.x, G.player.y, 15, G.player.x, G.player.y, 140);
+    grad.addColorStop(0, 'rgba(60,100,255,0.14)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,DS_W,DS_H);
+  }
+}
+
+function drawBuildings() {
+  if (!G.buildings) return;
+  for (const b of G.buildings) {
+    const {dx,dy,dw,dh,name,col,searched,clue} = b;
+
+    // Drop shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(dx+5, dy+5, dw, dh);
+
+    // Main body
+    ctx.fillStyle = col;
+    ctx.fillRect(dx, dy, dw, dh);
+
+    // Border
+    if (searched) {
+      ctx.strokeStyle = clue ? '#888800' : '#335533';
+      ctx.lineWidth = 2;
+    } else {
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+    }
+    ctx.strokeRect(dx, dy, dw, dh);
+
+    // Door
+    const doorW=14, doorH=20;
+    const doorX = dx+dw/2-doorW/2;
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.fillRect(doorX, dy+dh-doorH, doorW, doorH);
+
+    // Roof line
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillRect(dx, dy, dw, 5);
+
+    // Name label
+    const fontSize = Math.max(7, Math.min(10, dw/name.length*1.5));
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.font = `bold ${fontSize}px Arial Black,Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText(name, dx+dw/2, dy+13);
+
+    // Searched badge
+    if (searched) {
+      ctx.font = '12px Arial';
+      ctx.fillText(clue ? '📋' : '✓', dx+dw-10, dy+13);
+    }
+
+    // Proximity highlight when in search mode
+    if (G.mode==='search' && G.player && !searched) {
+      const cx=dx+dw/2, cy=dy+dh/2;
+      if (dist(G.player.x, G.player.y, cx, cy) <= 150) {
+        ctx.strokeStyle = 'rgba(255,220,0,0.55)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4,4]);
+        ctx.strokeRect(dx-2, dy-2, dw+4, dh+4);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,220,0,0.12)';
+        ctx.fillRect(dx, dy, dw, dh);
+      }
+    }
+  }
+}
+
+function drawNPCs() {
+  if (!G.npcs) return;
+  G.npcs.forEach(drawNPC);
+}
+
+function drawNPC(npc) {
+  const {x,y} = npc;
+  ctx.save();
+
+  // Suspicion ring
+  const pct = npc.suspicion/10;
+  if (pct > 0) {
+    ctx.beginPath();
+    ctx.arc(x, y, 26, -Math.PI/2, -Math.PI/2 + pct*Math.PI*2);
+    ctx.strokeStyle = pct>0.7 ? '#ff3333' : pct>0.4 ? '#ff8800' : '#ffcc00';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(x, y+13, 9, 3.5, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Body / jacket
+  ctx.fillStyle = npc.jacket.color;
+  ctx.fillRect(x-8, y-4, 16, 18);
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 0.8;
+  ctx.strokeRect(x-8, y-4, 16, 18);
+
+  // Collar/neck
+  ctx.fillStyle = '#c8956c';
+  ctx.fillRect(x-3, y-5, 6, 5);
+
+  // Head
+  ctx.fillStyle = '#c8956c';
+  ctx.beginPath();
+  ctx.arc(x, y-14, 8, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+
+  // Eyes
+  ctx.fillStyle = '#1a1a2a';
+  ctx.beginPath(); ctx.arc(x-2.5, y-15, 1.1, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x+2.5, y-15, 1.1, 0, Math.PI*2); ctx.fill();
+
+  // Cap
+  if (npc.hasCap) {
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath();
+    ctx.arc(x, y-19, 8, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(x-11, y-21, 22, 3.5); // brim
+    ctx.fillStyle = '#333';
+    ctx.fillRect(x-8, y-21, 16, 2);
+  }
+
+  // Beard
+  if (npc.hasBeard) {
+    ctx.fillStyle = '#5a2e0a';
+    ctx.fillRect(x-4.5, y-8, 9, 5);
+    ctx.fillStyle = '#6b3a1a';
+    ctx.fillRect(x-3, y-6, 6, 3);
+  }
+
+  // Name tag when player is near
+  const playerNear = G.player && dist(G.player.x, G.player.y, x, y) < 70;
+  if (playerNear) {
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.fillRect(x-30, y-38, 60, 16);
+    ctx.strokeStyle = npc.isDhurandhar ? '#ff4444' : '#444';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x-30, y-38, 60, 16);
+    ctx.fillStyle = npc.isDhurandhar ? '#ff6666' : '#ffffff';
+    ctx.font = 'bold 8px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(npc.roleLabel, x, y-27);
+
+    if (G.mode==='interrogate' || G.mode==='confirm') {
+      ctx.fillStyle = '#ffcc00';
+      ctx.font = 'bold 7px Arial';
+      ctx.fillText('[TAP]', x, y-19);
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawPlayer() {
+  if (!G.player) return;
+  const {x,y} = G.player;
+  ctx.save();
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(x, y+14, 12, 4.5, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Body circle
+  ctx.fillStyle = '#1e5c1e';
+  ctx.beginPath();
+  ctx.arc(x, y, 14, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#44cc44';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Badge
+  ctx.font = '13px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('🚔', x, y+5);
+
+  // YOU label
+  ctx.fillStyle = '#aaffaa';
+  ctx.font = 'bold 8px Arial Black,Arial';
+  ctx.fillText('YOU', x, y+28);
+
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HUD
+// ═══════════════════════════════════════════════════════════
+
+function drawHUD() {
+  ctx.fillStyle = 'rgba(4,4,12,0.94)';
+  ctx.fillRect(0, 0, canvasW, HUD_H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,HUD_H); ctx.lineTo(canvasW,HUD_H); ctx.stroke();
+
+  if (!G.cfg) return;
+
+  // Timer color
+  const t = G.timer || 0;
+  let timerColor = '#ffffff';
+  if      (t < 5)  timerColor = G.flashTick < 15 ? '#ff0000' : '#660000';
+  else if (t < 10) timerColor = '#ff6600';
+  else if (t < 15) timerColor = G.flashTick < 30 ? '#ffff00' : '#888800';
+
+  ctx.fillStyle = timerColor;
+  ctx.font = 'bold 24px Arial Black,Arial';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${t}s`, 14, 33);
+
+  // Timer label
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '9px Arial';
+  ctx.fillText('TIME', 14, HUD_H-8);
+
+  // Level center
+  ctx.fillStyle = '#9999cc';
+  ctx.font = 'bold 12px Arial Black,Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(`LEVEL ${G.level} — ${G.cfg.difficulty.toUpperCase()}${G.cfg.night?' 🌙':''}`, canvasW/2, 22);
+
+  // Mode indicator
+  if (G.mode) {
+    ctx.fillStyle = '#ffcc00';
+    ctx.font = 'bold 10px Arial';
+    ctx.fillText(`[ ${G.mode.toUpperCase()} MODE ACTIVE ]`, canvasW/2, 38);
+  } else {
+    ctx.fillStyle = '#444';
+    ctx.font = '10px Arial';
+    ctx.fillText('Select a mode below', canvasW/2, 38);
+  }
+
+  // Score
+  ctx.fillStyle = '#ffcc00';
+  ctx.font = 'bold 14px Arial Black,Arial';
+  ctx.textAlign = 'right';
+  ctx.fillText(`${G.score}`, canvasW-14, 22);
+  ctx.fillStyle = '#88ffcc';
+  ctx.font = '10px Arial';
+  ctx.fillText(`Clues: ${G.collectedClues.length}`, canvasW-14, 36);
+  ctx.fillStyle = '#444';
+  ctx.font = '9px Arial';
+  ctx.fillText('ESC=Pause', canvasW-14, HUD_H-6);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ACTION BAR
+// ═══════════════════════════════════════════════════════════
+
+function drawActionBar() {
+  const barY = canvasH - ACTIONBAR_H;
+  ctx.fillStyle = 'rgba(4,4,12,0.94)';
+  ctx.fillRect(0, barY, canvasW, ACTIONBAR_H);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0,barY); ctx.lineTo(canvasW,barY); ctx.stroke();
+
+  if (!G.cfg) return;
+
+  const btnW  = Math.min(165, (canvasW - 48) / 3);
+  const btnH  = 42;
+  const gap   = 10;
+  const totalW = btnW*3 + gap*2;
+  const startX = (canvasW - totalW) / 2;
+  const btnY   = barY + (ACTIONBAR_H - btnH) / 2;
+
+  ACTION_BTNS.forEach((btn, i) => {
+    const bx = startX + i*(btnW+gap);
+    const active = G.mode === btn.id;
+
+    // Background
+    ctx.fillStyle = active ? '#5c3a00' : btn.col;
+    ctx.fillRect(bx, btnY, btnW, btnH);
+
+    // Border
+    ctx.strokeStyle = active ? '#ffcc00' : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = active ? 2.5 : 1;
+    ctx.strokeRect(bx, btnY, btnW, btnH);
+
+    // Glow when active
+    if (active) {
+      ctx.shadowColor = '#ffcc00';
+      ctx.shadowBlur = 8;
+      ctx.strokeRect(bx, btnY, btnW, btnH);
+      ctx.shadowBlur = 0;
+    }
+
+    // Emoji
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(btn.emoji, bx+btnW/2, btnY+18);
+
+    // Label
+    ctx.fillStyle = active ? '#ffcc00' : '#cccccc';
+    const fs = Math.min(11, btnW/10);
+    ctx.font = `bold ${fs}px Arial Black,Arial`;
+    ctx.fillText(btn.label, bx+btnW/2, btnY+btnH-8);
+
+    // Store hit area
+    btn._bx = bx; btn._by = btnY; btn._bw = btnW; btn._bh = btnH;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT FRAME
+// ═══════════════════════════════════════════════════════════
+
+(function init() {
+  ctx.fillStyle = '#0a0a0f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+})();
+
+</script>
+</body>
+</html>
